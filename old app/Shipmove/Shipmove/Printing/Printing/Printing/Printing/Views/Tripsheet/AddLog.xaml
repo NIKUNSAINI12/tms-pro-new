@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.Tripsheet.AddLog">
+
+    <Shell.TitleView>
+        <Label Text="Add Log"
+                   TextColor="White"
+                   FontSize="20"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"  Margin="15,15,10,10"/>
+    </Shell.TitleView>
+    <ContentPage.ToolbarItems>
+        <!-- Reset button in the toolbar -->
+        <ToolbarItem Text="Reset"
+                     Clicked="txtReset_Clicked" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Content>
+
+        <ScrollView>
+            <StackLayout VerticalOptions="FillAndExpand" >
+            <StackLayout Orientation="Horizontal" VerticalOptions="Start">
+                <Label Text="LR No." Margin="10, 0, 0, 0" TextColor="Black" ></Label>
+                <Label Text="*" TextColor="Red" />
+            </StackLayout>
+                <Entry x:Name="txtDocketNo" Placeholder="Enter LR No." PlaceholderColor="LightPink" FontSize="15"></Entry>
+
+            <StackLayout Orientation="Horizontal" VerticalOptions="Start">
+                    <Label Text="From" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Label Text="*" TextColor="Red" />
+            </StackLayout>
+                <Entry x:Name="txtFrom" Placeholder="Enter From" PlaceholderColor="LightPink" FontSize="15"></Entry>
+
+            <StackLayout Orientation="Horizontal" VerticalOptions="Start">
+                    <Label Text="To" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Label Text="*" TextColor="Red" />
+            </StackLayout>
+                <Entry x:Name="txtTo" FontSize="15" Placeholder="Enter To" PlaceholderColor="LightPink" ></Entry>
+
+            <StackLayout Orientation="Horizontal" VerticalOptions="Start">
+                    <Label Text="Consignee" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Label Text="*" TextColor="Red" />
+            </StackLayout>
+                <Entry x:Name="txtConsignee" FontSize="15" Placeholder="Enter Consignee" PlaceholderColor="LightPink" ></Entry>
+
+                <Label Text="EWaybill No." Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtEWaybillNo" FontSize="15" Placeholder="Enter EWaybill No." PlaceholderColor="LightPink" ></Entry>
+
+                <Label Text="Shipment No." Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtInvoiceNo" FontSize="15" Placeholder="Enter Shipment No." PlaceholderColor="LightPink" ></Entry>
+
+                <!--  <Label Text="Invoice Value" Margin="10, 0, 0, 0"></Label>
+                <Entry x:Name="txtInvoiceValue"  FontSize="15" Keyboard="Numeric" Placeholder="Enter Invoice Value"  PlaceholderColor="LightPink"></Entry>  -->
+
+                <Label Text="Packages" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtNoOfPackages" FontSize="15" Keyboard="Numeric" Placeholder="Enter Packages" PlaceholderColor="LightPink" ></Entry>
+
+                <Label Text="Weight" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtWeight" FontSize="15" Keyboard="Numeric" Placeholder="Enter Weight" PlaceholderColor="LightPink" ></Entry>
+
+                <Label Text="Delivered Pkgs." Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtDeliveredpkgs" FontSize="15" Keyboard="Numeric" Placeholder="Enter Delivered Pkgs." PlaceholderColor="LightPink" ></Entry>
+
+                <!-- <Label Text="Status" Margin="10, 0, 0, 0"></Label>
+                <Entry x:Name="txtStatus" FontSize="15" Placeholder="Enter Status" PlaceholderColor="LightPink" ></Entry>-->
+
+                <Label Text="Remarks" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtRemarks" FontSize="15" Placeholder="Enter Remarks" PlaceholderColor="LightPink"></Entry>
+
+                <!-- <Label Text="Toll Tax Charges" Margin="10, 0, 0, 0"></Label>
+                <Entry x:Name="txtTollTaxCharges" FontSize="15" Keyboard="Numeric" Placeholder="Enter Toll Tax Charges" PlaceholderColor="LightPink" ></Entry>-->
+
+                <!--<Label Text="Parking Charges" Margin="10, 0, 0, 0"></Label>
+                <Entry x:Name="txtParkingCharges" FontSize="15" Keyboard="Numeric" Placeholder="Enter Toll Tax Charges" PlaceholderColor="LightPink"></Entry>-->
+
+                <Label Text="Loading Charges" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtDetentionNightCharges" FontSize="15" Keyboard="Numeric" Placeholder="Enter Loading Charges" PlaceholderColor="LightPink" ></Entry>
+
+                <Label Text="Unloading Charges" Margin="10, 0, 0, 0" TextColor="Black"></Label>
+                <Entry x:Name="txtUnloadingCharges" FontSize="15" Keyboard="Numeric" Placeholder="Enter Unloading Charges" PlaceholderColor="LightPink" ></Entry>
+
+                <!-- <Label Text="Sunday / Holiday Charges" Margin="10, 0, 0, 0"></Label>
+                <Entry x:Name="txtSundayHolidayCharges" FontSize="15" Keyboard="Numeric" Placeholder="Enter Sunday / Holiday Charges" PlaceholderColor="LightPink" ></Entry>-->
+
+           
+            <Button Text="Submit" Margin="5" HorizontalOptions="FillAndExpand" VerticalOptions="EndAndExpand" Clicked="btnSubmit_Clicked"  x:Name="btnSubmit"></Button>
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

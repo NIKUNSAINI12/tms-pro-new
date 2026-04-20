@@ -1,0 +1,185 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.Tripsheet.DriverLogUpdate"
+            BackgroundColor="#F6F5F5" 
+             >
+
+
+    <Shell.TitleView>
+        <Label Text="Update Trip"
+                   TextColor="White"
+                   FontSize="20"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"  Margin="15,15,10,10"/>
+    </Shell.TitleView>
+    
+    <ContentPage.ToolbarItems>
+        <!-- Reset button in the toolbar -->
+        <ToolbarItem Text="View POD"
+                     Clicked="btnDownloadPOD_Clicked" x:Name="btnDownloadPOD" />
+    </ContentPage.ToolbarItems>
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout VerticalOptions="FillAndExpand" Margin="10">
+
+                <StackLayout BackgroundColor="#ffffff">
+
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="btnStartTime" Grid.Row="0" Grid.Column="0"  Text="Start Trip" HorizontalOptions="FillAndExpand"  HeightRequest="40" BackgroundColor="#0ACF83" Clicked="btnStartTime_Clicked"></Button>
+                        <Button x:Name="btnEndTime" Grid.Row="0"  Grid.Column="0"  Text="End Trip" HorizontalOptions="FillAndExpand"  HeightRequest="40" BackgroundColor="OrangeRed" Clicked="btnEndTime_Clicked"></Button>
+
+                    </Grid>
+
+                </StackLayout>
+
+                <StackLayout BackgroundColor="#ffffff" x:Name="stkPOD">
+                    <ImageButton Source="Camera.png" 
+                        BackgroundColor="Transparent"
+                        WidthRequest="50"
+                        HeightRequest="50"
+                        FlexLayout.AlignSelf="Center"
+                        FlexLayout.Grow="1"
+                        Clicked="btnPhotoCapture_Clicked"
+                      Aspect="AspectFit">
+                    </ImageButton>
+                    <Image x:Name="image" HeightRequest="100" WidthRequest="100"/>
+                </StackLayout>
+               
+                <Label x:Name="title_ek31"
+							FontFamily="SF Pro Text"
+							FontAttributes="Bold"
+							FontSize="16"
+							TextColor="#2D0C57"
+							AbsoluteLayout.LayoutBounds="20,248,293.2,30.2"
+							Text="Trip Timing"
+						 />
+                <StackLayout BackgroundColor="#ffffff" HeightRequest="100">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <AbsoluteLayout  Grid.Row="0"  
+                                              Grid.Column="0" 
+						 AbsoluteLayout.LayoutBounds="20,253,225,34"
+						 >
+
+                            <BoxView 
+							CornerRadius="24"
+							Color="#E1CAFF"
+							AbsoluteLayout.LayoutBounds="0,0,250,34" />
+
+                            <AbsoluteLayout x:Name="icon_check"
+							 AbsoluteLayout.LayoutBounds="15,5,24,24"
+							 >
+
+                                <BoxView 
+								Color="#"
+								AbsoluteLayout.LayoutBounds="0,0,24,24" />
+                                <Image 
+								Source="vector_ek41.png"
+								AbsoluteLayout.LayoutBounds="2.5,4.5,17.5,12.5" />
+                            </AbsoluteLayout>
+
+                            <Label x:Name="lblStartTime"
+							FontFamily="SF Pro Text"
+							FontSize="14"
+							TextColor="#6C0EE4"
+							AbsoluteLayout.LayoutBounds="47,6,250.4,26.4"
+							Text="abbage and lettuce (14)"
+						 />
+                        </AbsoluteLayout>
+                        <AbsoluteLayout  Grid.Row="1"  
+                                              Grid.Column="0" 
+						 AbsoluteLayout.LayoutBounds="20,250,225,34"
+						 >
+
+                            <BoxView 
+							CornerRadius="24"
+							Color="#E1CAFF"
+							AbsoluteLayout.LayoutBounds="0,0,250,34" />
+
+                            <AbsoluteLayout
+							 AbsoluteLayout.LayoutBounds="15,5,24,24"
+							 >
+
+                                <BoxView 
+								Color="#"
+								AbsoluteLayout.LayoutBounds="0,0,24,24" />
+                                <Image 
+								Source="vector_ek41.png"
+								AbsoluteLayout.LayoutBounds="2.5,4.5,17.5,12.5" />
+                            </AbsoluteLayout>
+
+                            <Label x:Name="lblEndTime"
+							FontFamily="SF Pro Text"
+							FontSize="14"
+							TextColor="#6C0EE4"
+							AbsoluteLayout.LayoutBounds="47,6,250.4,26.4"
+							Text="abbage and lettuce (14)"
+						 />
+                        </AbsoluteLayout>
+                    </Grid>
+                </StackLayout>
+
+                <Label x:Name="title_ek3"
+							FontFamily="SF Pro Text"
+							FontAttributes="Bold"
+							FontSize="16"
+							TextColor="#2D0C57"
+							AbsoluteLayout.LayoutBounds="20,248,293.2,30.2"
+							Text="Delivery Address"
+						 />
+                <StackLayout BackgroundColor="#ffffff">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <AbsoluteLayout x:Name="icon_home"    Grid.Row="0"  
+                                              Grid.Column="0"
+								 AbsoluteLayout.LayoutBounds="20,16,24,24"
+								HorizontalOptions="Center"  VerticalOptions="Center" >
+
+                            <BoxView x:Name="_bg__icon_home_ek1"
+									Color="#"
+									AbsoluteLayout.LayoutBounds="0,0,24,24" />
+                            <Image x:Name="vector_ek47"
+									Source="vector_ek47.png"
+									AbsoluteLayout.LayoutBounds="1.5,0.5,19.5,21.5" />
+                            <Image x:Name="vector_ek48"
+									Source="vector_ek48.png"
+									AbsoluteLayout.LayoutBounds="7.5,10.5,7.5,11.5" />
+                        </AbsoluteLayout>
+                        <Label
+                             Grid.Row="0"  
+                             Grid.Column="1"
+                            
+                            x:Name="lblDeliveryAddress"
+								FontFamily="SF Pro Text"
+								FontSize="14"
+								TextColor="#9586A8"
+								AbsoluteLayout.LayoutBounds="69,16,212.7,132.7"
+								Text="Alexandra Smith
+                                Cesu 31 k-2 5.st, SIA Chili
+                                Riga
+                                LV1012
+                                Latvia
+                                "
+							 />
+
+                    </Grid>
+
+
+                </StackLayout>
+
+            </StackLayout>
+                
+                
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

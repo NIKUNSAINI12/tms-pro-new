@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.LogOut">
+    <ContentPage.Content>
+        <StackLayout>
+            <Label Text="Logout"
+                VerticalOptions="StartAndExpand" 
+                HorizontalOptions="CenterAndExpand" FontSize="25" />
+
+            <Label Text="Do you want to logout ?"
+                VerticalOptions="StartAndExpand" 
+                HorizontalOptions="CenterAndExpand" FontSize="18" />
+
+            <Button VerticalOptions="StartAndExpand" Text="continue" FontSize="15" TextColor="White" x:Name="btnLogin" Margin="10" Clicked="btnLogOut_Clicked" />
+
+        </StackLayout>
+    </ContentPage.Content>
+</ContentPage>

@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ContentView xmlns="http://xamarin.com/schemas/2014/forms" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.DocketTrackingView">
+  <ContentView.Content>
+        <Frame IsClippedToBounds="True"  
+           HasShadow="True"  
+           Padding="0"  
+           BackgroundColor="White" CornerRadius="10">
+            <Frame.OutlineColor>
+                <OnPlatform x:TypeArguments="Color"  
+                    Android="Gray"  
+                    iOS="Gray"/>
+            </Frame.OutlineColor>
+            <Frame.Margin>
+                <OnPlatform x:TypeArguments="Thickness"  
+                     Android="10"   
+                     iOS="10"/>
+            </Frame.Margin>
+            <StackLayout Orientation="Horizontal" >
+                <Grid VerticalOptions="CenterAndExpand"  
+                 Padding="0"  
+                 HorizontalOptions="FillAndExpand"  
+                 BackgroundColor="Transparent"
+                     >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="310"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0"  
+                   BackgroundColor="Transparent"  
+                   Padding="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="*"></RowDefinition>
+
+                        </Grid.RowDefinitions>
+                        <Label Grid.Row="0"  
+                          Grid.Column="0"  
+                          Text="Docket No : " TextColor="Black" />
+                        <Label Grid.Row="0"  
+                          Grid.Column="1"  
+                          Text="{Binding DocketNo, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="1"  
+                          Grid.Column="0"  
+                          Text="Docket Date : " TextColor="Black"/>
+                        <Label Grid.Row="1"  
+                          Grid.Column="1"  
+                          Text="{Binding DocketDate, Mode = TwoWay}" TextColor="Black" HorizontalOptions="StartAndExpand"/>
+
+                        <Label Grid.Row="2"  
+                          Grid.Column="0"  
+                          Text="From : " TextColor="Black"/>
+                        <Label Grid.Row="2"  
+                          Grid.Column="1"  
+                          Text="{Binding FromLocation, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="3"  
+                          Grid.Column="0"  
+                          Text="To : " TextColor="Black"/>
+                        <Label Grid.Row="3"  
+                          Grid.Column="1"  
+                          Text="{Binding ToLocation, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="4"  
+                          Grid.Column="0"  
+                          Text="Transport Mode : " TextColor="Black"/>
+                        <Label Grid.Row="4"  
+                          Grid.Column="1"  
+                          Text="{Binding TransportMode, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="5"  
+                          Grid.Column="0"  
+                          Text="Paybase : " TextColor="Black"/>
+                        <Label Grid.Row="5"  
+                          Grid.Column="1"  
+                          Text="{Binding Paybas, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="6"  
+                          Grid.Column="0"  
+                          Text="POD : " TextColor="Black"/>
+                        <Label Grid.Row="6"  
+                          Grid.Column="1"  
+                          Text="{Binding DocumentName, Mode = TwoWay}" TextColor="Black"/>
+                        
+                        <Label Grid.Row="7"  
+                          Grid.Column="0"  
+                          Text="Docket Status : " TextColor="Black"/>
+                        <Label Grid.Row="7"  
+                          Grid.Column="1"  
+                          Text="{Binding DocketStatus, Mode = TwoWay}" TextColor="Black" HorizontalOptions="FillAndExpand" LineBreakMode="WordWrap"/>
+
+
+
+                    </Grid>
+
+                </Grid>
+            </StackLayout>
+        </Frame>
+    </ContentView.Content>
+</ContentView>

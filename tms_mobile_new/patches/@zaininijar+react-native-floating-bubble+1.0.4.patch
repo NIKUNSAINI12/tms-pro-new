@@ -1,0 +1,88 @@
+diff --git a/node_modules/@zaininijar/react-native-floating-bubble/android/src/main/java/com/floatingbubble/FloatingBubbleModule.java b/node_modules/@zaininijar/react-native-floating-bubble/android/src/main/java/com/floatingbubble/FloatingBubbleModule.java
+index 1234567..abcdef0 100644
+--- a/node_modules/@zaininijar/react-native-floating-bubble/android/src/main/java/com/floatingbubble/FloatingBubbleModule.java
++++ b/node_modules/@zaininijar/react-native-floating-bubble/android/src/main/java/com/floatingbubble/FloatingBubbleModule.java
+@@ -6,7 +6,10 @@ import android.graphics.PixelFormat;
+ import android.net.Uri;
+ import android.os.Build;
++import android.os.Vibrator;
++import android.os.VibrationEffect;
+ import android.provider.Settings;
++import android.util.DisplayMetrics;
+ import android.view.Gravity;
+ import android.view.MotionEvent;
+ import android.view.View;
+@@ -233,10 +233,15 @@ public class FloatingBubbleModule extends ReactContextBaseJavaModule {
+             PixelFormat.TRANSLUCENT
+         );
+ 
+-        // Position: bottom-right corner with a small margin
+-        layoutParams.gravity = Gravity.BOTTOM | Gravity.END;
+-        layoutParams.x = 24;  // margin from right edge
+-        layoutParams.y = 120; // margin from bottom edge (above nav bar)
++        // Use TOP|START so x/y offsets map naturally for drag (right=right, down=down)
++        layoutParams.gravity = Gravity.TOP | Gravity.START;
++
++        // Initial position: bottom-right corner
++        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
++        int screenW = metrics.widthPixels;
++        int screenH = metrics.heightPixels;
++        layoutParams.x = screenW - size - 24;
++        layoutParams.y = screenH - size - 240;
+ 
+         addTouchListener();
+ 
+@@ -248,6 +248,18 @@ public class FloatingBubbleModule extends ReactContextBaseJavaModule {
+             private long pressStartTime = 0;
+             private boolean isDragging = false;
+ 
++            private void vibrate(long ms) {
++                try {
++                    Vibrator vib = (Vibrator) getReactApplicationContext().getSystemService(Context.VIBRATOR_SERVICE);
++                    if (vib == null || !vib.hasVibrator()) return;
++                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++                        vib.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
++                    } else {
++                        vib.vibrate(ms);
++                    }
++                } catch (Exception ignored) {}
++            }
++
+             @Override
+             public boolean onTouch(View v, MotionEvent event) {
+                 switch (event.getAction()) {
+@@ -257,6 +257,8 @@ public class FloatingBubbleModule extends ReactContextBaseJavaModule {
+                         pressStartTime = System.currentTimeMillis();
+                         isDragging = false;
++                        vibrate(50);
+                         return true;
+                     case MotionEvent.ACTION_MOVE:
+@@ -265,6 +265,7 @@ public class FloatingBubbleModule extends ReactContextBaseJavaModule {
+                         }
+                         if (isDragging) {
++                            // TOP|START gravity: x/y are from top-left, so drag math is direct
+                             layoutParams.x = initialX + (int) moveDx;
+                             layoutParams.y = initialY + (int) moveDy;
+                             windowManager.updateViewLayout(floatingView, layoutParams);
+@@ -272,7 +272,17 @@ public class FloatingBubbleModule extends ReactContextBaseJavaModule {
+                         return true;
+                     case MotionEvent.ACTION_UP:
+-                        if (!isDragging) {
++                        if (isDragging) {
++                            DisplayMetrics m = getReactApplicationContext().getResources().getDisplayMetrics();
++                            int sW = m.widthPixels;
++                            int snapX = (layoutParams.x + layoutParams.width / 2) > sW / 2
++                                    ? sW - layoutParams.width - 24
++                                    : 24;
++                            layoutParams.x = snapX;
++                            windowManager.updateViewLayout(floatingView, layoutParams);
++                        } else {
+                             float dx = Math.abs(event.getRawX() - initialTouchX);
+                             float dy = Math.abs(event.getRawY() - initialTouchY);
+                             long pressDuration = System.currentTimeMillis() - pressStartTime;
+                             if (dx < 15 && dy < 15) {
+                                 if (pressDuration > 600) {
++                                    vibrate(150);
+                                     hide(NO_OP_PROMISE);
+                                     sendEvent("floating-bubble-dismiss", Arguments.createMap());
+                                 } else {

@@ -1,0 +1,1 @@
+﻿{"isSuccess":false,"message":"The reader has been disposed; this can happen after all data has been consumed\r\nObject name: 'Dapper.SqlMapper+GridReader'.","documentId":null,"documentNo":null,"data":null,"totalCount":0,"statusCode":500}

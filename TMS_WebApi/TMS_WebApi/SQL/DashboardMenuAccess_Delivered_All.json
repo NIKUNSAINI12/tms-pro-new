@@ -1,0 +1,107 @@
+﻿{
+    "RowError":  "",
+    "RowState":  2,
+    "Table":  {
+                  "Rows":  [
+                               "System.Data.DataRow"
+                           ],
+                  "CaseSensitive":  false,
+                  "IsInitialized":  true,
+                  "RemotingFormat":  0,
+                  "ChildRelations":  [
+
+                                     ],
+                  "Columns":  [
+                                  "Id",
+                                  "MenuKey",
+                                  "MenuTitle",
+                                  "Category",
+                                  "IsVisible",
+                                  "CompanyId",
+                                  "UserId"
+                              ],
+                  "Constraints":  [
+
+                                  ],
+                  "DataSet":  {
+                                  "RemotingFormat":  0,
+                                  "SchemaSerializationMode":  1,
+                                  "CaseSensitive":  false,
+                                  "DefaultViewManager":  "System.Data.DataViewManagerListItemTypeDescriptor",
+                                  "EnforceConstraints":  true,
+                                  "DataSetName":  "NewDataSet",
+                                  "Namespace":  "",
+                                  "Prefix":  "",
+                                  "ExtendedProperties":  "System.Data.PropertyCollection",
+                                  "HasErrors":  false,
+                                  "IsInitialized":  true,
+                                  "Locale":  "en-IN",
+                                  "Site":  null,
+                                  "Relations":  "",
+                                  "Tables":  "Table",
+                                  "Container":  null,
+                                  "DesignMode":  false
+                              },
+                  "DefaultView":  [
+                                      "System.Data.DataRowView"
+                                  ],
+                  "DisplayExpression":  "",
+                  "ExtendedProperties":  {
+
+                                         },
+                  "HasErrors":  false,
+                  "Locale":  {
+                                 "Parent":  "en",
+                                 "LCID":  16393,
+                                 "KeyboardLayoutId":  16393,
+                                 "Name":  "en-IN",
+                                 "IetfLanguageTag":  "en-IN",
+                                 "DisplayName":  "English (India)",
+                                 "NativeName":  "English (India)",
+                                 "EnglishName":  "English (India)",
+                                 "TwoLetterISOLanguageName":  "en",
+                                 "ThreeLetterISOLanguageName":  "eng",
+                                 "ThreeLetterWindowsLanguageName":  "ENN",
+                                 "CompareInfo":  "CompareInfo - en-IN",
+                                 "TextInfo":  "TextInfo - en-IN",
+                                 "IsNeutralCulture":  false,
+                                 "CultureTypes":  6,
+                                 "NumberFormat":  "System.Globalization.NumberFormatInfo",
+                                 "DateTimeFormat":  "System.Globalization.DateTimeFormatInfo",
+                                 "Calendar":  "System.Globalization.GregorianCalendar",
+                                 "OptionalCalendars":  "System.Globalization.GregorianCalendar System.Globalization.GregorianCalendar",
+                                 "UseUserOverride":  true,
+                                 "IsReadOnly":  false
+                             },
+                  "MinimumCapacity":  50,
+                  "ParentRelations":  [
+
+                                      ],
+                  "PrimaryKey":  [
+
+                                 ],
+                  "TableName":  "Table",
+                  "Namespace":  "",
+                  "Prefix":  "",
+                  "Site":  null,
+                  "Container":  null,
+                  "DesignMode":  false
+              },
+    "ItemArray":  [
+                      2009,
+                      "drs_status_delivered",
+                      "DRS: Delivered Tab",
+                      "DRS",
+                      true,
+                      1,
+                      null
+                  ],
+    "HasErrors":  false,
+    "Id":  2009,
+    "MenuKey":  "drs_status_delivered",
+    "MenuTitle":  "DRS: Delivered Tab",
+    "Category":  "DRS",
+    "IsVisible":  true,
+    "CompanyId":  1,
+    "UserId":  null
+}

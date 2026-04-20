@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1a227f",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121320",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<title>TMS Scan POD</title>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<div class="max-w-md mx-auto min-h-screen flex flex-col bg-white dark:bg-slate-900 shadow-xl overflow-hidden">
+<!-- Header -->
+<header class="p-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3">
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+<span class="material-icons text-slate-600 dark:text-slate-400">arrow_back</span>
+</button>
+<h1 class="text-xl font-bold text-primary">Scan POD</h1>
+</div>
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+<span class="material-icons text-slate-600 dark:text-slate-400">help_outline</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col p-4 gap-4 overflow-y-auto">
+<!-- Trip/Order Context -->
+<div class="bg-primary/5 dark:bg-primary/10 p-3 rounded-lg border border-primary/10">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-xs font-semibold text-primary uppercase tracking-wider">Shipment ID</p>
+<p class="font-bold">#TRK-99281-X</p>
+</div>
+<div class="text-right">
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Destination</p>
+<p class="font-medium">Chicago, IL</p>
+</div>
+</div>
+</div>
+<!-- Camera Viewfinder -->
+<div class="relative flex-1 min-h-[400px] bg-slate-900 rounded-xl overflow-hidden group">
+<!-- Mock Camera Feed -->
+<div class="absolute inset-0 flex items-center justify-center">
+<img alt="Document scanning preview" class="w-full h-full object-cover opacity-60" data-alt="Document being scanned by a mobile phone camera" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMHG0_DNg-WOyzTqo3F8ERoWPf2sd_amm0FvefNzkCc2lzt5-mjsqAT5gjPgQL976qy8-wQvrw4mf4PXHRje1cEXMFNqT4nWqfziBkE1TfAPctj-tV-VNHYfZhMntDA0ZsAnTqEwQtAWKXM4XEEpeq3-_pXOgRvJEMnnFkNCEAYXm1lkOLJsTMqTSeFOSYeALQFmRqM1yaVaPIJggqEPQjfSKIKegPx5MA2Rgpvi46wqC3gb_HgZ_vFLBBjImahU61KBANTxcBvOM"/>
+</div>
+<!-- Scanning Overlay Guides -->
+<div class="absolute inset-0 border-[32px] border-slate-900/40 pointer-events-none">
+<div class="w-full h-full border-2 border-dashed border-white/50 rounded-lg relative">
+<!-- Corners -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary"></div>
+</div>
+</div>
+<!-- Camera Controls -->
+<div class="absolute bottom-6 left-0 right-0 flex justify-center items-center gap-8">
+<button class="w-12 h-12 rounded-full bg-slate-800/80 text-white flex items-center justify-center backdrop-blur-sm">
+<span class="material-icons">flash_off</span>
+</button>
+<button class="w-20 h-20 rounded-full bg-white p-1 shadow-lg active:scale-95 transition-transform">
+<div class="w-full h-full rounded-full border-4 border-slate-900 flex items-center justify-center">
+<div class="w-14 h-14 bg-primary rounded-full"></div>
+</div>
+</button>
+<button class="w-12 h-12 rounded-full bg-slate-800/80 text-white flex items-center justify-center backdrop-blur-sm">
+<span class="material-icons">auto_fix_high</span>
+</button>
+</div>
+</div>
+<!-- Feedback Section (Success State Example) -->
+<div class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 p-3 rounded-lg flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white shrink-0">
+<span class="material-icons">check_circle</span>
+</div>
+<div class="flex-1">
+<p class="font-semibold text-emerald-900 dark:text-emerald-400">Scan Successful</p>
+<p class="text-xs text-emerald-700 dark:text-emerald-500">Document edges detected and auto-cropped.</p>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-2 gap-3 mt-auto">
+<button class="flex items-center justify-center gap-2 py-3 px-4 bg-primary/10 text-primary font-semibold rounded-xl hover:bg-primary/20 transition-colors">
+<span class="material-icons text-sm">edit</span>
+                    Capture Signature
+                </button>
+<button class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+<span class="material-icons text-sm">file_upload</span>
+                    Upload Photo
+                </button>
+</div>
+<!-- Bottom Action -->
+<button class="w-full py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/30 hover:brightness-110 active:scale-[0.98] transition-all">
+                CONFIRM AND SUBMIT POD
+            </button>
+</main>
+<!-- Navigation Bar -->
+<nav class="p-2 border-t border-slate-200 dark:border-slate-800 flex justify-around items-center bg-white dark:bg-slate-900">
+<button class="flex flex-col items-center p-2 text-slate-400">
+<span class="material-icons">dashboard</span>
+<span class="text-[10px] font-medium">Home</span>
+</button>
+<button class="flex flex-col items-center p-2 text-primary">
+<span class="material-icons">document_scanner</span>
+<span class="text-[10px] font-medium">Scan</span>
+</button>
+<button class="flex flex-col items-center p-2 text-slate-400">
+<span class="material-icons">history</span>
+<span class="text-[10px] font-medium">History</span>
+</button>
+<button class="flex flex-col items-center p-2 text-slate-400">
+<span class="material-icons">account_circle</span>
+<span class="text-[10px] font-medium">Profile</span>
+</button>
+</nav>
+</div>
+</body></html>

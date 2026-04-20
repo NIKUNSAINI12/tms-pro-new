@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1a227f",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121320",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<title>TMS Dashboard</title>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<div class="relative flex h-auto min-h-screen w-full flex-col max-w-md mx-auto bg-background-light dark:bg-background-dark shadow-xl">
+<header class="flex items-center bg-white dark:bg-slate-900 p-4 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 justify-between">
+<div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-2xl">local_shipping</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight flex-1 ml-3">TMS Pro</h2>
+<div class="flex items-center gap-2">
+<button class="relative flex items-center justify-center rounded-lg h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 flex h-2 w-2 rounded-full bg-red-500"></span>
+</button>
+<div class="h-10 w-10 rounded-full border-2 border-primary/20 bg-cover bg-center" data-alt="User profile avatar circle" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB3uCD7yhkLI-MK_2SUq6VKNYaCimH7fNV5uya2JytDu58KSiblqTRjJ8WVKpJZEojPfPKYuJQ77tYeTmGQxA2U8m7EjD8iIJ_-XfuVhpUB2UXHcflZROsB9_94Roym_aEUS3ccv5c32kpbzhG4PaZToyh89nWqa17j6kECzQvPwHzkFx9qg7jYTnAGSAnMDemH-qSEWENirvRbbeaHLDNT3XyqY0PRqQHYab5NnP6EzHWhSbPhAaG_kiDLiKKmzrl_1s3WcTO_a60')"></div>
+</div>
+</header>
+<main class="flex-1 pb-24">
+<div class="p-4 bg-gradient-to-b from-white to-background-light dark:from-slate-900 dark:to-background-dark">
+<h1 class="text-2xl font-bold mb-1">Hello, Dispatcher</h1>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Everything looks good today.</p>
+</div>
+<div class="px-4 pb-4">
+<div class="grid grid-cols-3 gap-3">
+<div class="flex flex-col gap-1 rounded-xl p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+<p class="text-slate-500 dark:text-slate-400 text-xs font-medium">Pending</p>
+<p class="text-slate-900 dark:text-slate-100 text-xl font-bold">12</p>
+<div class="flex items-center text-emerald-600 text-[10px] font-bold">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>
+<span>2%</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded-xl p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+<p class="text-slate-500 dark:text-slate-400 text-xs font-medium">In Transit</p>
+<p class="text-slate-900 dark:text-slate-100 text-xl font-bold">45</p>
+<div class="flex items-center text-orange-600 text-[10px] font-bold">
+<span class="material-symbols-outlined text-[12px]">trending_down</span>
+<span>5%</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded-xl p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+<p class="text-slate-500 dark:text-slate-400 text-xs font-medium">Delivered</p>
+<p class="text-slate-900 dark:text-slate-100 text-xl font-bold">128</p>
+<div class="flex items-center text-emerald-600 text-[10px] font-bold">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>
+<span>10%</span>
+</div>
+</div>
+</div>
+</div>
+<section class="px-4 py-2">
+<h3 class="text-slate-900 dark:text-slate-100 text-sm font-bold uppercase tracking-wider mb-3">Quick Actions</h3>
+<div class="grid grid-cols-2 gap-3">
+<button class="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary text-white p-4 transition-transform active:scale-95">
+<span class="material-symbols-outlined">add_box</span>
+<span class="text-sm font-bold">Create Docket</span>
+</button>
+<button class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-primary">location_on</span>
+<span class="text-sm font-bold">Track Asset</span>
+</button>
+<button class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-primary">group</span>
+<span class="text-sm font-bold">Drivers</span>
+</button>
+<button class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-primary">bar_chart</span>
+<span class="text-sm font-bold">Analytics</span>
+</button>
+</div>
+</section>
+<section class="px-4 py-6">
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-slate-900 dark:text-slate-100 text-sm font-bold uppercase tracking-wider">Recent Alerts</h3>
+<a class="text-primary text-xs font-bold" href="#">Clear All</a>
+</div>
+<div class="space-y-3">
+<div class="flex gap-4 rounded-xl border-l-4 border-orange-500 bg-white dark:bg-slate-800 p-4 shadow-sm">
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600">
+<span class="material-symbols-outlined">warning</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="text-sm font-bold">Delay: Shipment #4920</h4>
+<span class="text-[10px] text-slate-400">2m ago</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Vehicle stuck in heavy traffic at Port Exit A4.</p>
+</div>
+</div>
+<div class="flex gap-4 rounded-xl border-l-4 border-emerald-500 bg-white dark:bg-slate-800 p-4 shadow-sm">
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="text-sm font-bold">Delivered: Shipment #3812</h4>
+<span class="text-[10px] text-slate-400">1h ago</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Customer signed off at Warehouse District 9.</p>
+</div>
+</div>
+<div class="flex gap-4 rounded-xl border-l-4 border-blue-500 bg-white dark:bg-slate-800 p-4 shadow-sm">
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600">
+<span class="material-symbols-outlined">info</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="text-sm font-bold">System Maintenance</h4>
+<span class="text-[10px] text-slate-400">3h ago</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Scheduled database update tonight at 02:00 AM.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-around py-2 px-4 z-20">
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">home</span>
+<span class="text-[10px] font-bold">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">package</span>
+<span class="text-[10px] font-bold">Shipments</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">local_shipping</span>
+<span class="text-[10px] font-bold">Fleet</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="text-[10px] font-bold">Profile</span>
+</a>
+</nav>
+</div>
+</body></html>

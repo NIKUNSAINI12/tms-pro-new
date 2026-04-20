@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.PrinterSetup">
+    <Shell.TitleView>
+        <Label Text="Setup"
+                   TextColor="White"
+                   FontSize="20"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"  Margin="10,10,10,10"/>
+    </Shell.TitleView>
+    <ContentPage.Content>
+        <StackLayout VerticalOptions="StartAndExpand">
+            <Label Text="Select Printer" FontSize="17"></Label>
+            <Picker x:Name="MyDevicePicker" SelectedIndexChanged="MyDevicePicker_SelectedIndexChanged"
+                    Title="Select Printing Device"
+                    ItemDisplayBinding="{Binding .}"
+                    />
+
+            <Label Text="Select Paper Size" FontSize="17"></Label>
+            <Picker x:Name="MyPaperSizePicker" SelectedIndexChanged="MyPaperSizePicker_SelectedIndexChanged"
+                    Title="Select Paper Size"
+                    ItemDisplayBinding="{Binding .}"
+                    />
+
+            <Label Text="Scanning Mode" FontSize="17"></Label>
+            <Picker x:Name="MyScanningModePicker" SelectedIndexChanged="MyScanningModePicker_SelectedIndexChanged"
+                    Title="Select Scanning Mode"
+                    ItemDisplayBinding="{Binding .}"
+                    />
+
+        </StackLayout>
+    </ContentPage.Content>
+</ContentPage>

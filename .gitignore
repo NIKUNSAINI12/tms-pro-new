@@ -1,0 +1,44 @@
+# Ignore Dotnet and IDE
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Ignore React Native and Node
+node_modules/
+.expo/
+android/app/build/
+ios/build/
+.bundle/
+vendor/
+.DS_Store
+
+# Ignore Local Scratch Files (Clutter)
+*.pdf
+*.jpeg
+*.jpg
+*.zip
+*.txt
+*.csv
+*.ps1
+*.json.bak
+!appsettings.json
+!package.json
+!tsconfig.json
+
+# Ignore Local-Only DB/Sync Dumps
+*_dump.sql
+*_from_db.sql
+API_Test*.txt
+dev_login_out.txt
+login_resp.txt
+sql_error*.txt
+
+# Allow essential SQL (if you keep it in root for now)
+!Full_Sync_MKFoods.sql
+!Usp_Api_ScannedBarcode_Insert.sql
+!scanning_submit_sp.sql

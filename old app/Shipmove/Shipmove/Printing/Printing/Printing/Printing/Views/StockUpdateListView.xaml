@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ContentView xmlns="http://xamarin.com/schemas/2014/forms" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.StockUpdateListView">
+  <ContentView.Content>
+        <Frame IsClippedToBounds="True"  
+           HasShadow="True"  
+           Padding="0"  
+           BackgroundColor="White" CornerRadius="10">
+            <Frame.OutlineColor>
+                <OnPlatform x:TypeArguments="Color"  
+                    Android="Gray"  
+                    iOS="Gray"/>
+            </Frame.OutlineColor>
+            <Frame.Margin>
+                <OnPlatform x:TypeArguments="Thickness"  
+                     Android="10"   
+                     iOS="10"/>
+            </Frame.Margin>
+            <StackLayout Orientation="Horizontal" >
+                <Grid VerticalOptions="CenterAndExpand"  
+                 Padding="0"  
+                 HorizontalOptions="FillAndExpand"  
+                 BackgroundColor="Transparent"
+                     >
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="110"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0"  
+                   BackgroundColor="Transparent"  
+                   Padding="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                            <RowDefinition Height="20"></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <Label Grid.Row="0"  
+                          Grid.Column="0"  
+                          Text="PRS No : " TextColor="Black" />
+                        <Label Grid.Row="0"  
+                          Grid.Column="1"  
+                          Text="{Binding DocumentNo, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="1"  
+                          Grid.Column="0"  
+                          Text="PRS Date : " TextColor="Black"/>
+                        <Label Grid.Row="1"  
+                          Grid.Column="1"  
+                          Text="{Binding DocumentDate, Mode = TwoWay}" TextColor="Black" HorizontalOptions="StartAndExpand"/>
+
+                        <Label Grid.Row="2"  
+                          Grid.Column="0"  
+                          Text="Consignor : " TextColor="Black"/>
+                        <Label Grid.Row="2"  
+                          Grid.Column="1"  
+                          Text="{Binding ConsignorName, Mode = TwoWay}" TextColor="Black"/>
+
+                        <Label Grid.Row="3"  
+                          Grid.Column="0"  
+                          Text="Pkt : " TextColor="Black"/>
+                        <Label Grid.Row="3"  
+                          Grid.Column="1"  
+                          Text="{Binding Pkt, Mode = TwoWay}" TextColor="Red"/>
+                    </Grid>
+
+                </Grid>
+            </StackLayout>
+        </Frame>
+  </ContentView.Content>
+</ContentView>

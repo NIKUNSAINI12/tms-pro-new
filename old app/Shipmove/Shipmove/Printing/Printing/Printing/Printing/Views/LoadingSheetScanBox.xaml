@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.LoadingSheetScanBox">
+
+    <Shell.TitleView>
+        <Label Text="LoadingSheet Scan Box"
+                   TextColor="White"
+                   FontSize="20"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"  Margin="10,10,10,10" x:Name="lblHeaderTabName"/>
+    </Shell.TitleView>
+    
+    <ContentPage.Content>
+        <StackLayout VerticalOptions="StartAndExpand">
+            <Label x:Name="lblCount" TextColor="Red" HorizontalOptions="CenterAndExpand"></Label>
+            <Entry x:Name="txtScan" Placeholder="Scan Carton Box" TextChanged="txtScan_TextChanged"></Entry>
+
+            <Grid BackgroundColor="LightGray">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="25"></RowDefinition>
+                </Grid.RowDefinitions>
+                <Label Text="Docket No" Grid.Column="0" FontSize="15" HorizontalOptions="CenterAndExpand" FontAttributes="Bold" />
+                <Label Text="Carton Box No" Grid.Column="1" FontSize="15" HorizontalOptions="CenterAndExpand" FontAttributes="Bold" />
+                <Label Text="Scan" Grid.Column="2" FontSize="15" HorizontalOptions="CenterAndExpand" FontAttributes="Bold" />
+
+            </Grid>
+            <ListView x:Name="myListView"
+                   SelectedItem="{Binding SelcetedItem,Mode=TwoWay}"   
+                  ItemsSource="{Binding lst}" 
+                      >
+                <ListView.ItemTemplate>
+
+                    <DataTemplate>
+                        <ViewCell Height="20">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="20"></RowDefinition>
+                                </Grid.RowDefinitions>
+                                <Label Text="{Binding CNoteNo}" Grid.Column="0" HorizontalOptions="CenterAndExpand" FontSize="15" />
+                                <Label Text="{Binding BarCodeNoPrint}" Grid.Column="1" HorizontalOptions="CenterAndExpand" FontSize="15" />
+                                <Label Text="{Binding Scaned}" TextColor="Green" Grid.Column="2" HorizontalOptions="CenterAndExpand" FontSize="15" />
+
+                            </Grid>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <Button Text="Submit" HorizontalOptions="FillAndExpand" Clicked="btnSubmit_Clicked" x:Name="btnSubmit"></Button>
+        </StackLayout>
+    </ContentPage.Content>
+</ContentPage>

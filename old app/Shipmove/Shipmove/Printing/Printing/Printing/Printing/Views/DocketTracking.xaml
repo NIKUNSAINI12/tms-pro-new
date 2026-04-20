@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Printing.Views"    
+             x:Class="Printing.Views.DocketTracking">
+
+    <Shell.TitleView>
+        <Label Text="Docket Tracking"
+                   TextColor="White"
+                   FontSize="20"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"  Margin="15,15,10,10"/>
+    </Shell.TitleView>
+
+    <ContentPage.ToolbarItems>
+        <!-- Reset button in the toolbar -->
+        <ToolbarItem Text="View POD"
+                     Clicked="btnDownloadPOD_Clicked" x:Name="btnDownloadPOD" />
+    </ContentPage.ToolbarItems>
+    
+    <ContentPage.Content>
+        <StackLayout VerticalOptions="StartAndExpand">
+            <Grid HorizontalOptions="FillAndExpand">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="100" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="50"></RowDefinition>
+                </Grid.RowDefinitions>
+                <SearchBar Grid.Column="0" x:Name="txtSearchBar" Placeholder="Docket No..." SearchButtonPressed="OnSearchButtonPressed" ></SearchBar>
+                <Button Grid.Column="1" Text="Search" Clicked="Button_Clicked" HorizontalOptions="CenterAndExpand" Margin="5,5,5,5"></Button>
+            </Grid>
+
+            <ListView x:Name="Item_List"   
+                  SelectedItem="{Binding SelcetedItem,Mode=TwoWay}"   
+                   IsPullToRefreshEnabled="False"  HasUnevenRows="true" SeparatorVisibility="Default"
+                 >
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell Tapped="ViewCell_Tapped">
+                            <local:DocketTrackingView/>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </StackLayout>
+    </ContentPage.Content>
+</ContentPage>

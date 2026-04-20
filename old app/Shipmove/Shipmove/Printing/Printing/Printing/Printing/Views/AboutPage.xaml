@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Printing.Views.AboutPage"
+             xmlns:vm="clr-namespace:Printing.ViewModels"
+             Title="Dashboard">
+    
+    <ContentPage.BindingContext>
+        <vm:AboutViewModel />
+    </ContentPage.BindingContext>
+    
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="Accent">#96d1ff</Color>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+
+        <StackLayout VerticalOptions="StartAndExpand">
+            <Grid Margin="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="70"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
+
+                <Frame BorderColor="White" HasShadow="True" Grid.Row="0" Grid.Column="0" BackgroundColor="#8E44AD" CornerRadius="1">
+                    <StackLayout>
+                        <!-- Card Content -->
+
+                        <Label Text="Total" FontSize="12" FontAttributes="Bold" TextColor="White" HorizontalOptions="CenterAndExpand" Margin="2"/>
+                        <Label Text="Card" x:Name="lblTotal" FontSize="12" FontAttributes="Bold" HorizontalOptions="CenterAndExpand" TextColor="White" Margin="2"/>
+                        <!-- You can add more content here as needed -->
+
+                    </StackLayout>
+                </Frame>
+                <Frame BorderColor="White" HasShadow="True" Grid.Row="0" Grid.Column="1" BackgroundColor="#27AE60" CornerRadius="1">
+                    <StackLayout>
+                        <!-- Card Content -->
+
+                        <Label Text="Complete" FontSize="12" FontAttributes="Bold" TextColor="White" HorizontalOptions="CenterAndExpand" Margin="2"/>
+                        <Label Text="Card" x:Name="lblComplete" FontSize="12" TextColor="White" HorizontalOptions="CenterAndExpand" Margin="2"/>
+                        <!-- You can add more content here as needed -->
+
+                    </StackLayout>
+                </Frame>
+                <Frame BorderColor="White" HasShadow="True" Grid.Row="0" Grid.Column="2" BackgroundColor="#E74C3C" CornerRadius="1">
+                    <StackLayout>
+                        <!-- Card Content -->
+
+                        <Label Text="Pending" FontSize="12" TextColor="White" FontAttributes="Bold" HorizontalOptions="CenterAndExpand" Margin="2"/>
+                        <Label Text="Card" x:Name="lblPending" FontSize="12" TextColor="White" HorizontalOptions="CenterAndExpand" Margin="2"/>
+                        <!-- You can add more content here as needed -->
+
+                    </StackLayout>
+                </Frame>
+
+            </Grid>
+
+
+            <!-- Add a layout to display the chart -->
+            <ContentView x:Name="viewBarChart" HeightRequest="200">
+                <!-- The chart will be added dynamically here -->
+            </ContentView>
+
+            <!-- <Button x:Name="btnOPenApp" Text="Open Map App" Clicked="btnOPenApp_Clicked"></Button>-->
+
+        </StackLayout>
+    </ScrollView>
+
+
+
+</ContentPage>
