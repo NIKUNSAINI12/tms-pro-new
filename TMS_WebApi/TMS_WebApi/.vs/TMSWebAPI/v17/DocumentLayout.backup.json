@@ -1,0 +1,71 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|TMSWebAPI.csproj|d:\\empowerlogic_2026\\latest_tms_29january\\tms_webapi\\master\\controller\\menucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|TMSWebAPI.csproj|solutionrelative:master\\controller\\menucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|TMSWebAPI.csproj|d:\\empowerlogic_2026\\latest_tms_29january\\tms_webapi\\master\\controller\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|TMSWebAPI.csproj|solutionrelative:master\\controller\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|TMSWebAPI.csproj|d:\\empowerlogic_2026\\latest_tms_29january\\tms_webapi\\master\\repository\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|TMSWebAPI.csproj|solutionrelative:master\\repository\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "UserRepository.cs",
+              "DocumentMoniker": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\Master\\Repository\\UserRepository.cs",
+              "RelativeDocumentMoniker": "Master\\Repository\\UserRepository.cs",
+              "ToolTip": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\Master\\Repository\\UserRepository.cs",
+              "RelativeToolTip": "Master\\Repository\\UserRepository.cs",
+              "ViewState": "AgIAACsAAAAAAAAAAAAEwEYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-13T05:21:54.87Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "UserController.cs",
+              "DocumentMoniker": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\Master\\Controller\\UserController.cs",
+              "RelativeDocumentMoniker": "Master\\Controller\\UserController.cs",
+              "ToolTip": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\Master\\Controller\\UserController.cs",
+              "RelativeToolTip": "Master\\Controller\\UserController.cs",
+              "ViewState": "AgIAAIoBAAAAAAAAAAAmwLsBAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-13T05:21:54.884Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MenuController.cs",
+              "DocumentMoniker": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\Master\\Controller\\MenuController.cs",
+              "RelativeDocumentMoniker": "Master\\Controller\\MenuController.cs",
+              "ToolTip": "D:\\EmpowerLogic_2026\\Latest_TMS_29January\\TMS_WebApi\\Master\\Controller\\MenuController.cs",
+              "RelativeToolTip": "Master\\Controller\\MenuController.cs",
+              "ViewState": "AgIAAFsAAAAAAAAAAAAqwGsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-12T12:09:47.089Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

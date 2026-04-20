@@ -1,0 +1,113 @@
+﻿[
+    {
+        "RowError":  "",
+        "RowState":  2,
+        "Table":  {
+                      "Rows":  "System.Data.DataRow System.Data.DataRow System.Data.DataRow",
+                      "CaseSensitive":  false,
+                      "IsInitialized":  true,
+                      "RemotingFormat":  0,
+                      "ChildRelations":  "",
+                      "Columns":  "CompanyId MenuKey IsVisible",
+                      "Constraints":  "",
+                      "DataSet":  "System.Data.DataSet",
+                      "DefaultView":  "System.Data.DataRowView System.Data.DataRowView System.Data.DataRowView",
+                      "DisplayExpression":  "",
+                      "ExtendedProperties":  "System.Data.PropertyCollection",
+                      "HasErrors":  false,
+                      "Locale":  "en-IN",
+                      "MinimumCapacity":  50,
+                      "ParentRelations":  "",
+                      "PrimaryKey":  "",
+                      "TableName":  "Table",
+                      "Namespace":  "",
+                      "Prefix":  "",
+                      "Site":  null,
+                      "Container":  null,
+                      "DesignMode":  false
+                  },
+        "ItemArray":  [
+                          1,
+                          "drs_status_delivered",
+                          true
+                      ],
+        "HasErrors":  false,
+        "CompanyId":  1,
+        "MenuKey":  "drs_status_delivered",
+        "IsVisible":  true
+    },
+    {
+        "RowError":  "",
+        "RowState":  2,
+        "Table":  {
+                      "Rows":  "System.Data.DataRow System.Data.DataRow System.Data.DataRow",
+                      "CaseSensitive":  false,
+                      "IsInitialized":  true,
+                      "RemotingFormat":  0,
+                      "ChildRelations":  "",
+                      "Columns":  "CompanyId MenuKey IsVisible",
+                      "Constraints":  "",
+                      "DataSet":  "System.Data.DataSet",
+                      "DefaultView":  "System.Data.DataRowView System.Data.DataRowView System.Data.DataRowView",
+                      "DisplayExpression":  "",
+                      "ExtendedProperties":  "System.Data.PropertyCollection",
+                      "HasErrors":  false,
+                      "Locale":  "en-IN",
+                      "MinimumCapacity":  50,
+                      "ParentRelations":  "",
+                      "PrimaryKey":  "",
+                      "TableName":  "Table",
+                      "Namespace":  "",
+                      "Prefix":  "",
+                      "Site":  null,
+                      "Container":  null,
+                      "DesignMode":  false
+                  },
+        "ItemArray":  [
+                          1,
+                          "drs_status_partial",
+                          false
+                      ],
+        "HasErrors":  false,
+        "CompanyId":  1,
+        "MenuKey":  "drs_status_partial",
+        "IsVisible":  false
+    },
+    {
+        "RowError":  "",
+        "RowState":  2,
+        "Table":  {
+                      "Rows":  "System.Data.DataRow System.Data.DataRow System.Data.DataRow",
+                      "CaseSensitive":  false,
+                      "IsInitialized":  true,
+                      "RemotingFormat":  0,
+                      "ChildRelations":  "",
+                      "Columns":  "CompanyId MenuKey IsVisible",
+                      "Constraints":  "",
+                      "DataSet":  "System.Data.DataSet",
+                      "DefaultView":  "System.Data.DataRowView System.Data.DataRowView System.Data.DataRowView",
+                      "DisplayExpression":  "",
+                      "ExtendedProperties":  "System.Data.PropertyCollection",
+                      "HasErrors":  false,
+                      "Locale":  "en-IN",
+                      "MinimumCapacity":  50,
+                      "ParentRelations":  "",
+                      "PrimaryKey":  "",
+                      "TableName":  "Table",
+                      "Namespace":  "",
+                      "Prefix":  "",
+                      "Site":  null,
+                      "Container":  null,
+                      "DesignMode":  false
+                  },
+        "ItemArray":  [
+                          1,
+                          "drs_status_undelivered",
+                          true
+                      ],
+        "HasErrors":  false,
+        "CompanyId":  1,
+        "MenuKey":  "drs_status_undelivered",
+        "IsVisible":  true
+    }
+]

@@ -1,0 +1,21 @@
+diff --git a/node_modules/@vardrz/react-native-bluetooth-escpos-printer/android/build.gradle b/node_modules/@vardrz/react-native-bluetooth-escpos-printer/android/build.gradle
+index 0468625..cd09a77 100644
+--- a/node_modules/@vardrz/react-native-bluetooth-escpos-printer/android/build.gradle
++++ b/node_modules/@vardrz/react-native-bluetooth-escpos-printer/android/build.gradle
+@@ -1,7 +1,5 @@
+ buildscript {
+     repositories {
+-        jcenter { url "https://jcenter.bintray.com/" }
+-        maven {url "https://repo.spring.io/plugins-release/"}
+         mavenCentral()
+         maven {
+             // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
+@@ -42,8 +40,6 @@ android {
+ 
+ repositories {
+     google()
+-    jcenter { url "https://jcenter.bintray.com/" }
+-    maven {url "https://repo.spring.io/plugins-release/"}
+     mavenCentral()
+     maven {
+         // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm

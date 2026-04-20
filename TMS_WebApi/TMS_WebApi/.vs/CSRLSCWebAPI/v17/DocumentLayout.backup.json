@@ -1,0 +1,245 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\igeorepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\igeorepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\controllers\\geocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:controllers\\geocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\models\\geomaster.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:models\\geomaster.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\controllers\\clientmastercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:controllers\\clientmastercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\iuserrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\iuserrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\clientmasterrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\clientmasterrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\iclientmasterrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\iclientmasterrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\controllers\\shippercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:controllers\\shippercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\ishipperrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\ishipperrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\shipperrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\shipperrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\repository\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:repository\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\controllers\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:controllers\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|d:\\csrlsc\\wokring_csrlsc\\csrlscwebapi\\controllers\\vehiclecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BD643868-5F71-46EC-B1BE-3C1057C288A5}|CSRLSCWebAPI.csproj|solutionrelative:controllers\\vehiclecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "IGeoRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IGeoRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\IGeoRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IGeoRepository.cs",
+              "RelativeToolTip": "Repository\\IGeoRepository.cs",
+              "ViewState": "AgIAAB0AAAAAAAAAAAA7wCQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-24T19:21:01.28Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "GeoMaster.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Models\\GeoMaster.cs",
+              "RelativeDocumentMoniker": "Models\\GeoMaster.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Models\\GeoMaster.cs",
+              "RelativeToolTip": "Models\\GeoMaster.cs",
+              "ViewState": "AgIAAJwAAAAAAAAAAAAAAGMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-24T16:14:45.511Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ClientMasterRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\ClientMasterRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\ClientMasterRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\ClientMasterRepository.cs",
+              "RelativeToolTip": "Repository\\ClientMasterRepository.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAswBMAAABAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-24T15:31:10.632Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "IUserRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IUserRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\IUserRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IUserRepository.cs",
+              "RelativeToolTip": "Repository\\IUserRepository.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAABMAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T17:27:59.684Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "GeoController.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\GeoController.cs",
+              "RelativeDocumentMoniker": "Controllers\\GeoController.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\GeoController.cs",
+              "RelativeToolTip": "Controllers\\GeoController.cs",
+              "ViewState": "AgIAADQDAAAAAAAAAAAqwEYDAAA6AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T17:06:12.171Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ClientMasterController.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\ClientMasterController.cs",
+              "RelativeDocumentMoniker": "Controllers\\ClientMasterController.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\ClientMasterController.cs",
+              "RelativeToolTip": "Controllers\\ClientMasterController.cs",
+              "ViewState": "AgIAALMAAAAAAAAAAAAIwJwAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T18:11:50.622Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ShipperController.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\ShipperController.cs",
+              "RelativeDocumentMoniker": "Controllers\\ShipperController.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\ShipperController.cs",
+              "RelativeToolTip": "Controllers\\ShipperController.cs",
+              "ViewState": "AgIAAEcAAAAAAAAAAAAwwFQAAAAxAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T18:16:52.04Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "IClientMasterRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IClientMasterRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\IClientMasterRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IClientMasterRepository.cs",
+              "RelativeToolTip": "Repository\\IClientMasterRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAoAAABhAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-24T15:33:52.97Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "IShipperRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IShipperRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\IShipperRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\IShipperRepository.cs",
+              "RelativeToolTip": "Repository\\IShipperRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAABLAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-24T15:35:05.818Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ShipperRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\ShipperRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\ShipperRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\ShipperRepository.cs",
+              "RelativeToolTip": "Repository\\ShipperRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAA1AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T18:16:55.651Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-07-17T07:39:11.563Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "UserRepository.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\UserRepository.cs",
+              "RelativeDocumentMoniker": "Repository\\UserRepository.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Repository\\UserRepository.cs",
+              "RelativeToolTip": "Repository\\UserRepository.cs",
+              "ViewState": "AgIAAHkAAAAAAAAAAAAcwIgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T17:27:23.923Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "UserController.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\UserController.cs",
+              "RelativeDocumentMoniker": "Controllers\\UserController.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\UserController.cs",
+              "RelativeToolTip": "Controllers\\UserController.cs",
+              "ViewState": "AgIAANgAAAAAAAAAAAAQwG4AAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T17:26:51.756Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "VehicleController.cs",
+              "DocumentMoniker": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\VehicleController.cs",
+              "RelativeDocumentMoniker": "Controllers\\VehicleController.cs",
+              "ToolTip": "D:\\CSRLSC\\Wokring_CSRLSC\\CSRLSCWebAPI\\Controllers\\VehicleController.cs",
+              "RelativeToolTip": "Controllers\\VehicleController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-29T17:05:29.832Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
