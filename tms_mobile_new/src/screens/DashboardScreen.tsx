@@ -302,7 +302,7 @@ export default function DashboardScreen({ navigation }: any) {
   const [supportPhone, setSupportPhone] = useState<string>('...');
   const [isLoading, setIsLoading] = useState(true);
   const [isWebviewLoaded, setIsWebviewLoaded] = useState(false);
-  const { initForUser, clearSession } = useActiveNav();
+  const { initForUser, clearSession, setNavMenuAccess } = useActiveNav();
 
   const [showScanModal, setShowScanModal] = useState(false);
 
@@ -403,6 +403,7 @@ export default function DashboardScreen({ navigation }: any) {
         setDrsStats(d.drsStats || d.DrsStats || {});
         const menuData = d.menuAccess || d.MenuAccess || [];
         setMenuAccess(menuData);
+        setNavMenuAccess(menuData);  // Push to context so AppFooter updates immediately
         AsyncStorage.setItem('cachedMenuAccess', JSON.stringify(menuData));
         const serverAlerts = d.alerts || d.Alerts || [];
         const local = await getLocalAlerts();

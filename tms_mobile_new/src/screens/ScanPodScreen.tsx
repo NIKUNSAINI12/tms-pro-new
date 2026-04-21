@@ -2,9 +2,11 @@ import React, { useRef, useState, useEffect } from 'react';
 import { View, StyleSheet, StatusBar, PermissionsAndroid, Platform } from 'react-native';
 import WebView from 'react-native-webview';
 import * as ImagePicker from 'react-native-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { API_BASE } from '../constants/api';
 import { session } from './LoginScreen';
+import AppFooter from '../components/AppFooter';
 
 function buildScanPodHtml(docketNo: string, photoBase64: string | null, hideRemarks: boolean = false, isStandalone: boolean = false): string {
   const imageElement = photoBase64
@@ -167,6 +169,8 @@ export default function ScanPodScreen({ navigation, route }: any) {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
+      const token = await AsyncStorage.getItem('accessToken');
+      
       const payload = {
         docketNo,
         statusId,
@@ -175,11 +179,12 @@ export default function ScanPodScreen({ navigation, route }: any) {
         deliveredPackages: deliveredPackages,
         podDocumentBase64: photoBase64 || '',
       };
+      
       const response = await fetch(`${API_BASE}/update-status`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.accessToken || ''}`
+          'Authorization': `Bearer ${token || ''}`
         },
         body: JSON.stringify(payload),
       });
@@ -245,6 +250,7 @@ export default function ScanPodScreen({ navigation, route }: any) {
         domStorageEnabled={true}
         style={styles.webview}
       />
+      <AppFooter />
     </View>
   );
 }

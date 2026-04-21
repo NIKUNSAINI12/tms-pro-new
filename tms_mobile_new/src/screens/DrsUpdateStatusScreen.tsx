@@ -151,8 +151,9 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
       return;
     }
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const res = await fetch(`${API_BASE}/drs/parts/${docketId}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
       const json = await res.json();
       if (json.isSuccess && json.data) {
@@ -373,9 +374,10 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
 
     try {
       console.log('--- STARTING SYNC SUBMISSION (Status + POD) ---');
+      const token = await AsyncStorage.getItem('accessToken');
       const res = await fetch(`${API_BASE}/drs/update-status`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.accessToken || ''}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token || ''}` },
         body: JSON.stringify(syncPayload),
       });
 
@@ -427,9 +429,10 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
         },
       });
 
+      const token = await AsyncStorage.getItem('accessToken');
       const res = await fetch(`${API_BASE}/drs/update-status`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.accessToken || ''}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token || ''}` },
         body: JSON.stringify(payload),
       });
 

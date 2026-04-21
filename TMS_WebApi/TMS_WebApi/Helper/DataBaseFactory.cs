@@ -28,9 +28,19 @@ namespace TMSWebAPI.Helper
                 var httpContext = _httpContextAccessor?.HttpContext;
                 
                 // Prioritize the tenant-specific string resolved by the Login API or Middleware
-                if (httpContext != null && httpContext.Items.TryGetValue("Request_TenantConnStr", out var connStr))
+                if (httpContext != null)
                 {
-                    return new SqlConnection(connStr.ToString());
+                    if (httpContext.Items.TryGetValue("Request_TenantConnStr", out var connStr))
+                    {
+                        return new SqlConnection(connStr.ToString());
+                    }
+                    
+                    // Logging for debug
+                    Console.WriteLine($"[DataBaseFactory] ERROR: Request_TenantConnStr missing. Total Items: {httpContext.Items.Count}");
+                    foreach(var key in httpContext.Items.Keys)
+                    {
+                        Console.WriteLine($"[DataBaseFactory] Item Key: {key}");
+                    }
                 }
 
                 // Strictly no fallback: If we are here, it means we forgot to resolve the tenant

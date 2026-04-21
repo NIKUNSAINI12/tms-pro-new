@@ -18,6 +18,7 @@ import * as ImagePicker from 'react-native-image-picker';
 import { API_BASE } from '../constants/api';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AppFooter from '../components/AppFooter';
 
 // --- Helper Components Moved Outside to Prevents Re-render Focus Loss ---
 
@@ -167,8 +168,10 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
   const fetchExistingData = async () => {
     setLoading(true);
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const resp = await fetch(`${API_BASE}/cbu/checksheet/${documentId}/${barcodeNo}?t=${Date.now()}`, {
         headers: {
+          'Authorization': `Bearer ${token}`,
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
           'Expires': '0'
@@ -279,9 +282,13 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
         mfgDate: formData.mfgDate || null, 
       };
 
+      const token = await AsyncStorage.getItem('accessToken');
       const response = await fetch(`${API_BASE}/cbu/checksheet`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify(requestData),
       });
       const result = await response.json();
@@ -541,6 +548,7 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
           {saving ? <ActivityIndicator color="#fff" /> : <><Icon name="content-save-check" size={20} color="#fff" /><Text className="text-white font-bold ml-2">Submit Check Sheet</Text></>}
         </TouchableOpacity>
       </View>
+      <AppFooter />
     </KeyboardAvoidingView>
   );
 };

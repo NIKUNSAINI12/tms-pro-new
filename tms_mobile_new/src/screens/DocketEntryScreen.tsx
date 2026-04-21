@@ -7,6 +7,14 @@ import { OfflineView } from '../components/OfflineView';
 import { API_BASE } from '../constants/api';
 import { addLocalAlert } from '../utils/localAlerts';
 import { session } from './LoginScreen';
+import AppFooter from '../components/AppFooter';
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+});
 
 const HTML_CONTENT = `<!DOCTYPE html>
 <html lang="en">
@@ -634,7 +642,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
     duration=duration||3200;
     var el=document.createElement('div');
     el.className='tms-toast tms-'+type;
-    el.innerHTML='<span class="material-symbols-outlined tms-toast-icon">'+(ICONS[type]||'info')+'</span><div style="flex:1;min-width:0"><p class="tms-toast-title">'+title+'</p>'+(message?'<p class="tms-toast-msg">'+message+'</p>':'')+'</div><span class="material-symbols-outlined tms-toast-close" onclick="this.closest(\'\.tms-toast\').remove()">close</span><div class="tms-toast-bar" style="animation-duration:'+duration+'ms"></div>';
+    el.innerHTML='<span class="material-symbols-outlined tms-toast-icon">'+(ICONS[type]||'info')+'</span><div style="flex:1;min-width:0"><p class="tms-toast-title">'+title+'</p>'+(message?'<p class="tms-toast-msg">'+message+'</p>':'')+'</div><span class="material-symbols-outlined tms-toast-close" onclick="this.closest(\\'\\.tms-toast\\').remove()">close</span><div class="tms-toast-bar" style="animation-duration:'+duration+'ms"></div>';
     ec().appendChild(el);
     requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('tms-show');});});
     setTimeout(function(){el.classList.remove('tms-show');el.classList.add('tms-hide');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},380);},duration);
@@ -648,51 +656,9 @@ export default function DocketEntryScreen({ navigation }: any) {
   const webviewRef = useRef<WebView>(null);
   const [accessToken, setAccessToken] = useState<string>('');
 
-  const onRetry = useCallback(() => {
-    fetchServiceTypes();
-  }, []);
-
-  useEffect(() => {
-    const loadToken = async () => {
-      const token = await AsyncStorage.getItem('accessToken');
-      if (token) setAccessToken(token);
-    };
-    loadToken();
-  }, []);
-
-  if (isConnected === false) {
-    return <OfflineView onRetry={onRetry} />;
-  }
-
-  const handleMessage = async (event: WebViewMessageEvent) => {
-    try {
-      const data = JSON.parse(event.nativeEvent.data);
-      // TEMPORARY DEBUG LOG
-      console.log('WebView Message Received:', data);
-
-      if (data.type === 'goBack') {
-        navigation.goBack();
-      } else if (data.type === 'error') {
-        webviewRef.current?.injectJavaScript(`showToast('warning','Validation Error', ${JSON.stringify(data.message || '')}); true;`);
-      } else if (data.type === 'searchAutocomplete') {
-        await fetchAutocompleteData(data.field, data.text);
-      } else if (data.type === 'fetchCityByPincode') {
-        await fetchCityByPincode(data.pincodeType, data.pincode);
-      } else if (data.type === 'fetchServiceTypes') {
-        await fetchServiceTypes();
-      } else if (data.type === 'validateManualDocketNo') {
-        await validateManualDocketNo(data.docketNo);
-      } else if (data.type === 'submitData') {
-        await createQuickDocket(data.payload);
-      }
-    } catch (e) {
-      console.warn('Error parsing webview message', e);
-    }
-  };
-
   const fetchServiceTypes = async () => {
     try {
-      const token = session.accessToken || await AsyncStorage.getItem('accessToken');
+      const token = await AsyncStorage.getItem('accessToken');
       if (!token) return;
       const response = await fetch(`${API_BASE}/services`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -732,40 +698,41 @@ export default function DocketEntryScreen({ navigation }: any) {
     if (!endpoint) return;
 
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const response = await fetch(`${API_BASE}${endpoint}?q=${encodeURIComponent(text)}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken || ''}` }
+        headers: { 'Authorization': `Bearer ${token || ''}` }
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
       const json = await response.json();
-      console.log('Autocomp JSON: ' + JSON.stringify(json)); // DEBUG
       const isSuccess = json.isSuccess ?? json.IsSuccess;
       const data = json.data ?? json.Data;
 
       if (isSuccess && data) {
         webviewRef.current?.injectJavaScript(`
           try {
-        if (typeof renderDropdown === 'function') {
-          renderDropdown('${field}', ${JSON.stringify(data)});
-        }
-      } catch (e) {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'error', message: 'Eval err: ' + e.message }));
-      }
-      true;
-      `);
+            if (typeof renderDropdown === 'function') {
+              renderDropdown('${field}', ${JSON.stringify(data)});
+            }
+          } catch (e) {
+            window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'error', message: 'Eval err: ' + e.message }));
+          }
+          true;
+        `);
       } else {
-        webviewRef.current?.injectJavaScript(`showToast('warning', 'Search Error', 'No data found.'); true; `);
+        webviewRef.current?.injectJavaScript(`showToast('warning', 'Search Error', 'No data found.'); true;`);
       }
     } catch (e: any) {
-      webviewRef.current?.injectJavaScript(`showToast('error', 'Network Error', 'Could not reach server.'); true; `);
+      webviewRef.current?.injectJavaScript(`showToast('error', 'Network Error', 'Could not reach server.'); true;`);
     }
   };
 
   const fetchCityByPincode = async (type: string, pincode: string) => {
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const response = await fetch(`${API_BASE}/cities/by-pincode/${encodeURIComponent(pincode)}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken || ''}` }
+        headers: { 'Authorization': `Bearer ${token || ''}` }
       });
       const json = await response.json();
       const isSuccess = json.isSuccess ?? json.IsSuccess;
@@ -775,50 +742,45 @@ export default function DocketEntryScreen({ navigation }: any) {
         const cityId = data.cityId || data.CityId;
         const cityName = data.cityName || data.CityName;
         webviewRef.current?.injectJavaScript(`
-      try {
-        const input = document.getElementById('${type}city-input');
-        if (input) {
-          input.value = '${cityName}';
-          input.dataset.cityid = '${cityId}';
-          input.disabled = true; // Lock it since pincode is provided
-        }
-      } catch (e) { }
-      true;
-      `);
+          try {
+            const input = document.getElementById('${type}city-input');
+            if (input) {
+              input.value = '${cityName}';
+              input.dataset.cityid = '${cityId}';
+              input.disabled = true;
+            }
+          } catch (e) { }
+          true;
+        `);
       } else {
         webviewRef.current?.injectJavaScript(`
-      try {
-        const input = document.getElementById('${type}city-input');
-        if (input) {
-          input.disabled = false;
-          input.value = '';
-          input.dataset.cityid = '';
-        }
-      } catch (e) { }
-      showToast('warning', 'Pincode Not Found', 'City not found for this pincode. Please enter manually.');
-      true;
-      `);
+          try {
+            const input = document.getElementById('${type}city-input');
+            if (input) {
+              input.disabled = false;
+              input.value = '';
+              input.dataset.cityid = '';
+            }
+          } catch (e) { }
+          showToast('warning', 'Pincode Not Found', 'City not found for this pincode. Please enter manually.');
+          true;
+        `);
       }
     } catch (e) {
-      webviewRef.current?.injectJavaScript(`showToast('error', 'Network Error', 'Could not fetch City.'); true; `);
+      webviewRef.current?.injectJavaScript(`showToast('error', 'Network Error', 'Could not fetch City.'); true;`);
     }
   };
 
   const validateManualDocketNo = async (docketNoRaw: string) => {
     const docketNo = (docketNoRaw || '').trim().toUpperCase();
-    if (!docketNo) {
-      return;
-    }
+    if (!docketNo) return;
 
-    const escapeForJs = (v: any) =>
-      String(v ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/\r?\n/g, ' ');
+    const escapeForJs = (v: any) => String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
 
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const response = await fetch(`${API_BASE}/dockets/validate-manual-no?docketNo=${encodeURIComponent(docketNo)}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken || ''}` }
+        headers: { 'Authorization': `Bearer ${token || ''}` }
       });
 
       const raw = await response.text();
@@ -826,10 +788,7 @@ export default function DocketEntryScreen({ navigation }: any) {
       try { result = JSON.parse(raw); } catch { result = null; }
 
       const isSuccess = Boolean(result?.isSuccess ?? result?.IsSuccess);
-      const message =
-        result?.message ||
-        result?.Message ||
-        (response.ok ? 'Manual docket number is valid.' : 'Manual docket number is invalid.');
+      const message = result?.message || result?.Message || (response.ok ? 'Manual docket number is valid.' : 'Manual docket number is invalid.');
 
       const safeNo = escapeForJs(docketNo);
       const safeMessage = escapeForJs(message);
@@ -855,11 +814,7 @@ export default function DocketEntryScreen({ navigation }: any) {
   };
 
   const createQuickDocket = async (payloadRaw: any) => {
-    const escapeForJs = (v: any) =>
-      String(v ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/\r?\n/g, ' ');
+    const escapeForJs = (v: any) => String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
 
     const showToastAndReset = (type: 'success' | 'error' | 'warning' | 'info', title: string, message: string) => {
       const safeType = escapeForJs(type);
@@ -907,18 +862,7 @@ export default function DocketEntryScreen({ navigation }: any) {
           return parts.join(', ');
         })();
 
-        const message =
-          resultObj?.message ||
-          resultObj?.Message ||
-          resultObj?.error ||
-          resultObj?.Error ||
-          resultObj?.errorMessage ||
-          resultObj?.ErrorMessage ||
-          resultObj?.detail ||
-          resultObj?.Detail ||
-          fromErrorsObject ||
-          '';
-
+        const message = resultObj?.message || resultObj?.Message || resultObj?.error || resultObj?.Error || resultObj?.errorMessage || resultObj?.ErrorMessage || resultObj?.detail || resultObj?.Detail || fromErrorsObject || '';
         if (message) return String(message);
         if (rawText && rawText.trim()) return rawText.trim();
         return `Request failed with status ${status}`;
@@ -928,24 +872,20 @@ export default function DocketEntryScreen({ navigation }: any) {
         CustomerId: parseInt(payloadRaw.CustomerId) || 0,
         ConsigneeId: parseInt(payloadRaw.ConsigneeId) || 0,
         ConsignorId: parseInt(payloadRaw.ConsignorId) || 0,
-
         ConsignorName: payloadRaw.ConsignorName,
         ConsignorAddress1: payloadRaw.ConsignorAddress1 || "",
         ConsignorPincode: payloadRaw.ConsignorPincode || "",
         ConsignorCityId: parseInt(payloadRaw.ConsignorCityId) || 0,
-
         ConsigneeName: payloadRaw.ConsigneeName,
         ConsigneeAddress1: payloadRaw.ConsigneeAddress1 || "",
         ConsigneePincode: payloadRaw.ConsigneePincode || "",
         ConsigneeCityId: parseInt(payloadRaw.ConsigneeCityId) || 0,
-
         FromLocationId: 0,
         ToLocationId: 0,
         FromCityId: parseInt(payloadRaw.FromCityId) || 0,
         ToCityId: parseInt(payloadRaw.ToCityId) || 0,
         ToPincodeId: parseInt(payloadRaw.ToPincodeId) || 0,
         FromPincodeId: parseInt(payloadRaw.FromPincodeId) || 0,
-
         PaybasId: parseInt(payloadRaw.PaybasId) || 0,
         TransportModeId: parseInt(payloadRaw.TransportModeId) || 0,
         ServiceTypeId: parseInt(payloadRaw.ServiceTypeId) || 0,
@@ -966,18 +906,17 @@ export default function DocketEntryScreen({ navigation }: any) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
+      const token = await AsyncStorage.getItem('accessToken');
       const response = await fetch(`${API_BASE}/dockets/quick-create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.accessToken || ''}`
+          'Authorization': `Bearer ${token || ''}`
         },
         body: JSON.stringify(finalPayload),
         signal: controller.signal
       });
       clearTimeout(timeoutId);
-
-      console.log('--- QUICK CREATE FETCH --- Status:', response.status);
 
       if (response.status === 401) {
         notifyFailure('Session Expired', 'Please login again.');
@@ -985,16 +924,9 @@ export default function DocketEntryScreen({ navigation }: any) {
       }
 
       const textResult = await response.text();
-      console.log('Raw Payload Response:', textResult);
-
       let result: any = null;
-      try {
-        result = JSON.parse(textResult);
-      } catch {
-        result = null;
-      }
+      try { result = JSON.parse(textResult); } catch { result = null; }
 
-      // Handle middleware returning 200 with 401 in body
       if ((result?.StatusCode === 401 || result?.statusCode === 401)) {
         notifyFailure('Session Expired', 'Please login again.');
         return;
@@ -1010,12 +942,8 @@ export default function DocketEntryScreen({ navigation }: any) {
 
       if (isSuccess) {
         showToastAndReset('success', 'Docket Created \u2713', serverMessage);
-        
-        // --- NEW: DIRECT NAVIGATION TO BARCODE PRINTING ---
         const newDocketNo = result.data?.DocumentNo || result.Data?.DocumentNo || result.data?.documentNo || result.Data?.documentNo || '';
-        
         if (newDocketNo) {
-          // Add to local cache for immediate dashboard visibility
           addLocalAlert({
             DocketNo: newDocketNo,
             StatusDesc: 'Booked',
@@ -1030,10 +958,50 @@ export default function DocketEntryScreen({ navigation }: any) {
           Alert.alert('Success', `Docket created successfully.`, [{ text: 'OK', onPress: () => navigation.goBack() }]);
         }
       }
-    } catch (ex: any) {
-      console.error('--- QUICK CREATE CRASH ---', ex);
-      const crashMsg = ex?.message || 'Cannot reach server.';
+    } catch (e: any) {
+      const crashMsg = e?.message || 'Cannot reach server.';
       notifyFailure('Network Error', crashMsg);
+    }
+  };
+
+  const onRetry = useCallback(() => {
+    fetchServiceTypes();
+  }, []);
+
+  useEffect(() => {
+    const loadToken = async () => {
+      const token = await AsyncStorage.getItem('accessToken');
+      if (token) setAccessToken(token);
+    };
+    loadToken();
+  }, []);
+
+  if (isConnected === false) {
+    return <OfflineView onRetry={onRetry} />;
+  }
+
+  const handleMessage = async (event: WebViewMessageEvent) => {
+    try {
+      const data = JSON.parse(event.nativeEvent.data);
+      console.log('WebView Message Received:', data);
+
+      if (data.type === 'goBack') {
+        navigation.goBack();
+      } else if (data.type === 'error') {
+        webviewRef.current?.injectJavaScript(`showToast('warning','Validation Error', ${JSON.stringify(data.message || '')}); true;`);
+      } else if (data.type === 'searchAutocomplete') {
+        await fetchAutocompleteData(data.field, data.text);
+      } else if (data.type === 'fetchCityByPincode') {
+        await fetchCityByPincode(data.pincodeType, data.pincode);
+      } else if (data.type === 'fetchServiceTypes') {
+        await fetchServiceTypes();
+      } else if (data.type === 'validateManualDocketNo') {
+        await validateManualDocketNo(data.docketNo);
+      } else if (data.type === 'submitData') {
+        await createQuickDocket(data.payload);
+      }
+    } catch (e) {
+      console.error('WebView Message Error:', e);
     }
   };
 
@@ -1050,14 +1018,7 @@ export default function DocketEntryScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
         bounces={false}
       />
+      <AppFooter />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-});
-

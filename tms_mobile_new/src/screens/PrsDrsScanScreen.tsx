@@ -156,8 +156,9 @@ export default function PrsDrsScanScreen() {
   const fetchTripsheets = async () => {
     setLoading(true);
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const res = await fetch(`${API_BASE}/scanning/tripsheets?type=${mode}&searchText=${searchText}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        headers: { 'Authorization': `Bearer ${token || ''}` }
       });
       const json = await res.json();
       if (json.isSuccess) setTripsheets(json.data || []);
@@ -169,8 +170,9 @@ export default function PrsDrsScanScreen() {
     setLoading(true);
     try {
       const tripsheetId = tripsheet.id || tripsheet.Id;
+      const token = await AsyncStorage.getItem('accessToken');
       const res = await fetch(`${API_BASE}/scanning/barcodes/${tripsheetId}?type=${mode}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken}` }
+        headers: { 'Authorization': `Bearer ${token || ''}` }
       });
       const json = await res.json();
       if (json.isSuccess) {
@@ -264,6 +266,7 @@ export default function PrsDrsScanScreen() {
           text: 'Yes, Submit Batch', onPress: async () => {
             setSubmitting(true);
             try {
+              const token = await AsyncStorage.getItem('accessToken');
               const payload = {
                 documentId: selectedTripsheet.id || selectedTripsheet.Id,
                 documentType: mode,
@@ -272,7 +275,7 @@ export default function PrsDrsScanScreen() {
               };
               const res = await fetch(`${API_BASE}/scanning/submit`, {
                 method: 'POST',
-                headers: { 'Authorization': `Bearer ${session.accessToken}`, 'Content-Type': 'application/json' },
+                headers: { 'Authorization': `Bearer ${token || ''}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
               });
               const json = await res.json();

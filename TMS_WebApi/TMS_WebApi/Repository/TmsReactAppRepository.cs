@@ -726,7 +726,7 @@ namespace TMSWebAPI.Repository
         {
             try
             {
-                return await Task.Run(() =>
+                return await Task.Run(async () =>
                 {
                     var docketType = (request.DocketType ?? string.Empty).Trim().ToUpperInvariant();
                     var manualDocketNo = (request.DocketNo ?? string.Empty).Trim().ToUpperInvariant();
@@ -807,24 +807,26 @@ namespace TMSWebAPI.Repository
                     if (firstRow != null && (Convert.ToInt32(firstRow.IsSuccessfull) == 1 || Convert.ToInt32(firstRow.isSuccessfull) == 1))
                     {
                         string docNo = firstRow.DocumentNo ?? firstRow.documentNo;
+                        string companyCode = GetCompanyCode();
+
+                        // Pre-fetch details on the main thread so DataBaseFactory has full HttpContext tenant resolution
+                        var detailsRes = await GetDocketDetailsByNoAsync(docNo);
                         
                         // NEW: Generate PDF (Background)
-                        _ = Task.Run(async () =>
+                        if (detailsRes.IsSuccess && detailsRes.Data != null)
                         {
-                            try
+                            _ = Task.Run(() =>
                             {
-                                var detailsRes = await GetDocketDetailsByNoAsync(docNo);
-                                if (detailsRes.IsSuccess && detailsRes.Data != null)
+                                try
                                 {
-                                    string companyCode = GetCompanyCode();
                                     string basePath = _configuration.GetSection("AppSettings:UploadsFolderPath").Value ?? "wwwroot/uploads";
                                     string pdfDir = Path.Combine(basePath, companyCode, "DOCKET_PDFS");
                                     if (!Directory.Exists(pdfDir)) Directory.CreateDirectory(pdfDir);
                                     PdfGenerator.GenerateDocketPdf(detailsRes.Data, pdfDir);
                                 }
-                            }
-                            catch (Exception ex) { Console.WriteLine($"[PDF_ERROR] {ex.Message}"); }
-                        });
+                                catch (Exception ex) { Console.WriteLine($"[PDF_ERROR] {ex.Message}"); }
+                            });
+                        }
 
                         return new ModelResponse
                         {
@@ -1450,11 +1452,15 @@ namespace TMSWebAPI.Repository
                             if (!Directory.Exists(photoDir)) Directory.CreateDirectory(photoDir);
                             
                             photoFileName = $"{request.BarcodeNo}.jpg";
-                            SaveCompressedImage(request.PhotoBase64, Path.Combine(photoDir, photoFileName));
+                            string fullPath = Path.Combine(photoDir, photoFileName);
+                            Console.WriteLine($"[CBU Photo Upload] Saving photo to path: {fullPath}");
+                            SaveCompressedImage(request.PhotoBase64, fullPath);
                         }
-                        catch (Exception ex) { /* Log error */ }
+                        catch (Exception ex) { 
+                            Console.WriteLine($"[CBU Photo Upload Error] Failed to save photo: {ex.Message}");
+                        }
                     }
-
+                    
                     var param = new DynamicParameters();
                     param.Add("@DocumentId", request.DocumentId);
                     param.Add("@BarcodeNo", request.BarcodeNo);
@@ -1564,9 +1570,16 @@ namespace TMSWebAPI.Repository
                         string companyCode = GetCompanyCode();
                         string podBaseUrlConfig = _configuration?.GetSection("AppSettings")?["PodBaseUrl"]?.ToString() ?? "";
                         string photoBaseUrl = !string.IsNullOrEmpty(podBaseUrlConfig) ? podBaseUrlConfig.TrimEnd('/') + "/" + companyCode + "/CBU_PHOTOS/" : "";
-                        if (data.ContainsKey("PhotoPath") && data["PhotoPath"] != null)
+                        
+                        var photoKey = data.Keys.FirstOrDefault(k => string.Equals(k, "PhotoPath", StringComparison.OrdinalIgnoreCase));
+                        if (photoKey != null && data[photoKey] != null && !string.IsNullOrEmpty(data[photoKey].ToString()))
                         {
-                            data["PhotoUrl"] = photoBaseUrl + data["PhotoPath"].ToString();
+                            data["PhotoUrl"] = photoBaseUrl + data[photoKey].ToString();
+                            Console.WriteLine($"[CBU Photo GET] Generated image URL for client: {data["PhotoUrl"]}");
+                        }
+                        else 
+                        {
+                            Console.WriteLine($"[CBU Photo GET] No PhotoPath found in DB for Barcode: {barcodeNo}");
                         }
 
                         if (data.ContainsKey("ConditionRemarks"))

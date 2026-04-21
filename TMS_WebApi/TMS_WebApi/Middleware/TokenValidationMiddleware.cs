@@ -28,7 +28,8 @@ public class TokenValidationMiddleware
         "/docket-pdfs",           // Whitelist PDF directory
         "/pod-images",             // Whitelist POD directory
         "/signatures",
-        "/cbu-photos"
+        "/cbu-photos",
+        "/uploads"
     };
 
     public TokenValidationMiddleware(RequestDelegate next, IOptions<JwtSettings> jwtSettings)
@@ -44,7 +45,8 @@ public class TokenValidationMiddleware
             context.Request.Path.StartsWithSegments("/docket-pdfs", StringComparison.OrdinalIgnoreCase) ||
             context.Request.Path.StartsWithSegments("/pod-images", StringComparison.OrdinalIgnoreCase) ||
             context.Request.Path.StartsWithSegments("/signatures", StringComparison.OrdinalIgnoreCase) ||
-            context.Request.Path.StartsWithSegments("/cbu-photos", StringComparison.OrdinalIgnoreCase))
+            context.Request.Path.StartsWithSegments("/cbu-photos", StringComparison.OrdinalIgnoreCase) ||
+            context.Request.Path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase))
         {
             await _next(context);
             return;
@@ -61,10 +63,13 @@ public class TokenValidationMiddleware
         bool isSkipPath = normalizedPathsToSkip.Any(p => requestPath.StartsWith(p));
 
         bool shouldEnforceValidation = !(isAnonymousAttribute || isSkipPath);
+        
+        Console.WriteLine($"[Middleware] isAnonymousAttribute: {isAnonymousAttribute}, isSkipPath: {isSkipPath}, shouldEnforceValidation: {shouldEnforceValidation}");
 
         // Check for Authorization header
         if (context.Request.Headers.TryGetValue("Authorization", out var token))
         {
+            Console.WriteLine($"[Middleware] Token Found. StartsWith Bearer: {token.ToString().StartsWith("Bearer ")}");
             if (token.ToString().StartsWith("Bearer "))
             {
                 var tokenValue = token.ToString().Substring("Bearer ".Length).Trim();
@@ -86,12 +91,14 @@ public class TokenValidationMiddleware
 
                     var principal = tokenHandler.ValidateToken(tokenValue, tokenValidationParameters, out SecurityToken validatedToken);
                     context.User = principal;
+                    Console.WriteLine("[Middleware] Token Validated Successfully.");
 
                     // Extract essential claims
                     var userIdClaim = principal.FindFirst(JwtRegisteredClaimNames.Sub) ?? principal.FindFirst(ClaimTypes.NameIdentifier);
                     var companyIdClaim = principal.FindFirst("DefaultCompanyId")?.Value;
                     var locationIdClaim = principal.FindFirst("LocationId")?.Value;
                     var companyCodeClaim = principal.FindFirst("CompanyCode")?.Value;
+                    Console.WriteLine($"[Middleware] Claims: CompanyCode={companyCodeClaim}, UserIdExists={userIdClaim!=null}");
 
                     if (userIdClaim != null)
                     {
@@ -120,6 +127,7 @@ public class TokenValidationMiddleware
                         {
                             context.Items["Request_TenantConnStr"] = tenantInfo.ConnectionString;
                             context.Items["Request_CompanyCode"] = companyCodeClaim;
+                            Console.WriteLine($"[Middleware] Resolved Tenant: {companyCodeClaim}");
                         }
                     }
 
@@ -128,6 +136,7 @@ public class TokenValidationMiddleware
                 }
                 catch (Exception ex)
                 {
+                    Console.WriteLine($"[Middleware] Token Validation FAILED: {ex.Message}");
                     // If validation failed but it's an AllowAnonymous path, try to resolve the tenant anyway (best-effort)
                     if (!shouldEnforceValidation)
                     {
@@ -156,14 +165,20 @@ public class TokenValidationMiddleware
                 }
             }
         }
+        else
+        {
+            Console.WriteLine("[Middleware] NO Authorization Header found.");
+        }
 
         // Final check: If validation was required and we have no valid context, reject
         if (shouldEnforceValidation)
         {
+            Console.WriteLine("[Middleware] Validation required but failed (No Token). Blocking.");
             await WriteResponse(context, StatusCodes.Status401Unauthorized, "Authorization token is missing or invalid.", false);
             return;
         }
 
+        Console.WriteLine("[Middleware] Anonymous Path, No Token. Proceeding (Warning: Tenant context might be missing).");
         await _next(context);
     }
 

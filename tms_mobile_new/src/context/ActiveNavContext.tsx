@@ -24,6 +24,8 @@ interface ActiveNavContextType {
     statuses: TmsStatus[];
     reasons: ReasonItem[];
     userData: any;
+    navMenuAccess: any[];
+    setNavMenuAccess: (m: any[]) => void;
     loadingGlobalData: boolean;
     startTrip: (trip: Omit<ActiveTrip, 'userId'>, userId: string) => void;
     stopTrip: (userId: string) => void;
@@ -43,6 +45,7 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const [statuses, setStatuses] = useState<TmsStatus[]>([]);
     const [reasons, setReasons] = useState<ReasonItem[]>([]);
     const [userData, setUserData] = useState<any>(null);
+    const [navMenuAccess, setNavMenuAccess] = useState<any[]>([]);
     const [loadingGlobalData, setLoadingGlobalData] = useState(false);
     const [hasOverlayPermission, setHasOverlayPermission] = useState(true); // Default to true to avoid flicker
     const [isPermissionGuideVisible, setIsPermissionGuideVisible] = useState(false);
@@ -169,7 +172,7 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     return (
         <ActiveNavContext.Provider value={{ 
-            activeTrip, statuses, reasons, userData, loadingGlobalData,
+            activeTrip, statuses, reasons, userData, navMenuAccess, setNavMenuAccess, loadingGlobalData,
             startTrip, stopTrip, initForUser, clearSession, navigateToDestination,
             hasOverlayPermission, isPermissionGuideVisible, setIsPermissionGuideVisible,
             checkOverlayPermission

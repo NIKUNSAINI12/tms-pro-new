@@ -5,6 +5,7 @@ import WebView, { WebViewMessageEvent } from 'react-native-webview';
 import { API_BASE } from '../constants/api';
 import { session } from './LoginScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AppFooter from '../components/AppFooter';
 
 const HTML_CONTENT = `<!DOCTYPE html>
 <html lang="en">
@@ -607,8 +608,9 @@ export default function UpdateDocketScreen({ route, navigation }: any) {
 
   const fetchCityByPincode = async (type: string, pincode: string) => {
     try {
+      const token = await AsyncStorage.getItem('accessToken');
       const response = await fetch(`${API_BASE}/cities/by-pincode/${encodeURIComponent(pincode)}`, {
-        headers: { 'Authorization': `Bearer ${session.accessToken || ''}` }
+        headers: { 'Authorization': `Bearer ${token || ''}` }
       });
       const json = await response.json();
       if (json.isSuccess && json.data) {
@@ -677,7 +679,7 @@ export default function UpdateDocketScreen({ route, navigation }: any) {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.accessToken || ''}`
+          'Authorization': `Bearer ${token || ''}`
         },
         body: JSON.stringify(finalPayload),
       });
@@ -715,6 +717,7 @@ export default function UpdateDocketScreen({ route, navigation }: any) {
         showsVerticalScrollIndicator={false}
         bounces={false}
       />
+      <AppFooter />
     </View>
   );
 }
