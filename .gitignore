@@ -1,44 +1,80 @@
-# Ignore Dotnet and IDE
+
+# ============================================================
+# NODE / REACT NATIVE
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.yarn/
+.expo/
+.expo-shared/
+__pycache__/
+
+# React Native build outputs
+tms_mobile_new/android/app/build/
+tms_mobile_new/android/build/
+tms_mobile_new/android/.gradle/
+tms_mobile_new/ios/build/
+tms_mobile_new/ios/Pods/
+tms_mobile_new/ios/*.xcworkspace/
+tms_mobile_new/.metro-cache/
+
+# ============================================================
+# .NET / C#
+# ============================================================
 [Bb]in/
 [Oo]bj/
-.vs/
-.vscode/
+[Ll]og/
+[Ll]ogs/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
+.vs/
+*.rsuser
+*.vspx
+TestResults/
+*.testlog
+BenchmarkDotNet.Artifacts/
+project.lock.json
+project.fragment.lock.json
+packages/
+*.nupkg
 
-# Ignore React Native and Node
-node_modules/
-.expo/
-android/app/build/
-ios/build/
-.bundle/
-vendor/
+# ============================================================
+# SENSITIVE CONFIG FILES — DO NOT COMMIT
+# ============================================================
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.example.json
+
+# ============================================================
+# LOOSE SQL SCRIPTS AT REPO ROOT (not inside TMS_WebApi/SQL)
+# ============================================================
+/*.sql
+/tms_chatbot_training_doc.md
+
+# ============================================================
+# MISC JUNK FILES
+# ============================================================
+*.log
+*.tmp
+*.bak
+*.swp
 .DS_Store
-
-# Ignore Local Scratch Files (Clutter)
-*.pdf
+Thumbs.db
 *.jpeg
 *.jpg
-*.zip
-*.txt
-*.csv
-*.ps1
-*.json.bak
-!appsettings.json
-!package.json
-!tsconfig.json
+!tms_mobile_new/android/app/src/main/res/**/*.png
 
-# Ignore Local-Only DB/Sync Dumps
-*_dump.sql
-*_from_db.sql
-API_Test*.txt
-dev_login_out.txt
-login_resp.txt
-sql_error*.txt
+# Large image files in root
+WhatsApp*.jpeg
+WhatsApp*.jpg
 
-# Allow essential SQL (if you keep it in root for now)
-!Full_Sync_MKFoods.sql
-!Usp_Api_ScannedBarcode_Insert.sql
-!scanning_submit_sp.sql
+# ============================================================
+# IDE
+# ============================================================
+.idea/
+*.iml
+.vscode/settings.json
