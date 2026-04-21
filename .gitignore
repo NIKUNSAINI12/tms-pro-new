@@ -42,12 +42,6 @@ project.fragment.lock.json
 packages/
 *.nupkg
 
-# ============================================================
-# SENSITIVE CONFIG FILES — DO NOT COMMIT
-# ============================================================
-**/appsettings.json
-**/appsettings.*.json
-!**/appsettings.example.json
 
 # ============================================================
 # LOOSE SQL SCRIPTS AT REPO ROOT (not inside TMS_WebApi/SQL)
@@ -66,7 +60,6 @@ packages/
 Thumbs.db
 *.jpeg
 *.jpg
-!tms_mobile_new/android/app/src/main/res/**/*.png
 
 # Large image files in root
 WhatsApp*.jpeg
