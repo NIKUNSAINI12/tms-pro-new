@@ -56,7 +56,6 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
     latitude: targetLat, longitude: targetLon,
   } = route.params || {};
 
-  const [menuAccess, setMenuAccess] = useState<any[]>([]);
   const [deliveryType, setDeliveryType] = useState<DeliveryType>('delivered');
   const [deliveredPkgs, setDeliveredPkgs] = useState(packages > 0 ? packages : 1);
   const [rcvName, setRcvName] = useState('');
@@ -67,7 +66,7 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
   const [submitting, setSubmitting] = useState(false);
   const [signatureBase64, setSignatureBase64] = useState<string | null>(null);
   const [showSigPad, setShowSigPad] = useState(false);
-  const { activeTrip, stopTrip, reasons, loadingGlobalData: fetchingReasons } = useActiveNav();
+  const { activeTrip, stopTrip, reasons, loadingGlobalData: fetchingReasons, menuAccess, isMenuVisible } = useActiveNav();
   const partReasons = reasons ? reasons.filter(r => r.codeTypeId === 40 || r.codeTypeId === 41) : [];
   const undelReasons = reasons ? reasons.filter(r => r.codeTypeId === 42) : [];
   const [isRto, setIsRto] = useState(false);
@@ -106,25 +105,14 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
     if (docketId) fetchDocketParts();
     requestAppPermissions();
     
-    // Load local access
-    AsyncStorage.getItem('cachedMenuAccess').then(val => {
-      if (val) {
-        const access = JSON.parse(val);
-        setMenuAccess(access);
-        
-        // Auto-select first allowed tab
-        const allTypes = (Object.keys(STATUS_CONFIG) as DeliveryType[]);
-        const firstAllowed = allTypes.find(key => {
-          const m = access.find((a: any) => a.MenuKey === STATUS_CONFIG[key].menuKey || a.menuKey === STATUS_CONFIG[key].menuKey);
-          return m ? (m.IsVisible || m.isVisible) : false;
-        });
-        if (firstAllowed) setDeliveryType(firstAllowed);
-      }
-    });
+    // Auto-select first allowed tab
+    const allTypes = (Object.keys(STATUS_CONFIG) as DeliveryType[]);
+    const firstAllowed = allTypes.find(key => isMenuVisible(STATUS_CONFIG[key].menuKey));
+    if (firstAllowed) setDeliveryType(firstAllowed);
 
     // Pre-fetch location in background
     fetchCurrentLocation().then(loc => { if (loc) setLastLocation(loc); });
-  }, []);
+  }, [menuAccess]); // Re-run if permissions load later
 
   const requestAppPermissions = async () => {
     if (Platform.OS === 'android') {
@@ -229,10 +217,10 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
 
     // Tab-wise Geofencing logic (delivered_geofencing, partial_geofencing, undelivered_geofencing)
     const checkKey = `${deliveryType}_geofencing`;
-    const geoAccess = menuAccess.find((a: any) => a.MenuKey === checkKey || a.menuKey === checkKey);
     
-    if (geoAccess && (geoAccess.IsVisible || geoAccess.isVisible)) {
-      const allowedDist = geoAccess.AllowedDistance || geoAccess.allowedDistance || 500;
+    if (isMenuVisible(checkKey)) {
+      const geoAccess = menuAccess.find((a: any) => a.MenuKey === checkKey || a.menuKey === checkKey);
+      const allowedDist = geoAccess?.AllowedDistance || geoAccess?.allowedDistance || 500;
       const tLat = parseFloat(targetLat || '0');
       const tLon = parseFloat(targetLon || '0');
 
@@ -314,6 +302,7 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
         driverName: driverName,
         driverPhone: null,
         vehicleNo: vehicleNo,
+        updateSource: 'MOBILE APP',
         partDeliveries: deliveryType === 'delivered'
           ? docketParts.map(p => ({
             InvoiceId: p.invoiceId,
@@ -551,10 +540,7 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
         {/* Status Selection */}
         <Text style={styles.sectionTitleLabel}>SELECT STATUS</Text>
         <View style={styles.statusRow}>
-          {(Object.keys(STATUS_CONFIG) as DeliveryType[]).filter(key => {
-            const m = menuAccess.find((a: any) => a.MenuKey === STATUS_CONFIG[key].menuKey || a.menuKey === STATUS_CONFIG[key].menuKey);
-            return m ? (m.IsVisible || m.isVisible) : false;
-          }).map(key => {
+          {(Object.keys(STATUS_CONFIG) as DeliveryType[]).filter(key => isMenuVisible(STATUS_CONFIG[key].menuKey)).map(key => {
             const c = STATUS_CONFIG[key];
             const selected = deliveryType === key;
             return (
@@ -580,10 +566,7 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
               </TouchableOpacity>
             );
           })}
-          {menuAccess.length > 0 && !(Object.keys(STATUS_CONFIG) as DeliveryType[]).some(key => {
-            const m = menuAccess.find((a: any) => a.MenuKey === STATUS_CONFIG[key].menuKey || a.menuKey === STATUS_CONFIG[key].menuKey);
-            return m ? (m.IsVisible || m.isVisible) : false;
-          }) && (
+          {menuAccess.length > 0 && !(Object.keys(STATUS_CONFIG) as DeliveryType[]).some(key => isMenuVisible(STATUS_CONFIG[key].menuKey)) && (
             <View style={{ flex: 1, padding: 20, alignItems: 'center' }}>
               <Text style={{ color: '#EF4444', fontWeight: 'bold' }}>No access to update status.</Text>
             </View>

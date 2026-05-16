@@ -16,6 +16,8 @@ function buildDetailHtml(
   history: any[],
   pods: any[],
   drsParts: any[] = [],
+  cbuForms: any[] = [],
+  barcodes: any[] = [],
   statusBarHeight: number = 0,
 ): string {
   const getVal = (apiVal: any, routeVal: any) => {
@@ -161,14 +163,81 @@ function buildDetailHtml(
               </div>`;
       });
       partLog += '</div></div>';
+      partLog += '</div></div>';
     });
     partLog += '</div></div>';
+  }
+
+  let cbuLog = '';
+  if (cbuForms && cbuForms.length > 0) {
+    cbuLog = '<div class="mx-4 mt-6"><p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">CBU Checklists</p><div class="space-y-4">';
+    cbuForms.forEach(f => {
+      const barcode = f.BarcodeNo || f.barcodeNo || 'Unknown Barcode';
+      const model = f.ModelVariant || f.modelVariant || 'N/A';
+      const color = f.ModelColor || f.modelColor || 'N/A';
+      const hasIssues = f.HasScratches || f.hasScratches || f.HasDents || f.hasDents || f.HasBrokenParts || f.hasBrokenParts || f.HasPaintDamage || f.hasPaintDamage || f.ConditionRemarks || f.conditionRemarks;
+
+      cbuLog += `<div ontouchend="window.handleChecklist('${barcode}', '${f.DocumentId || f.documentId || 0}')" class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden active:bg-slate-50 transition-colors cursor-pointer">
+          <div class="px-3 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+            <p class="text-[10px] font-bold text-primary truncate mr-2">SN: ${barcode} <span class="text-[8px] text-slate-400 font-normal ml-1">(Tap to View)</span></p>
+            <span class="text-[9px] ${hasIssues ? 'text-red-600 bg-red-100' : 'text-emerald-600 bg-emerald-100'} px-1.5 py-0.5 font-bold rounded">${hasIssues ? 'ISSUES LOGGED' : 'CLEAN'}</span>
+          </div>
+          <div class="px-3 py-2.5">
+            <div class="flex items-center gap-1 mb-2">
+                <span class="material-symbols-outlined text-[14px] text-slate-400">two_wheeler</span>
+                <p class="text-[11px] font-semibold text-slate-700">${model} <span class="font-normal">(${color})</span></p>
+            </div>`;
+
+      if (f.OdometerReading || f.odometerReading) {
+          cbuLog += `<p class="text-[10px] text-slate-500 mb-2">Odometer: <span class="font-semibold text-slate-700">${f.OdometerReading || f.odometerReading} km</span></p>`;
+      }
+
+      if (hasIssues) {
+          cbuLog += `<p class="text-[10px] text-red-500 font-bold mb-1 mt-2">Identified Exceptions:</p><ul class="pl-4 list-disc text-[10px] text-slate-600 space-y-1">`;
+          
+          if (f.HasScratches || f.hasScratches) cbuLog += `<li>Scratches: ${f.ScratchesRemark || f.scratchesRemark || ''}</li>`;
+          if (f.HasDents || f.hasDents) cbuLog += `<li>Dents: ${f.DentsRemark || f.dentsRemark || ''}</li>`;
+          if (f.HasBrokenParts || f.hasBrokenParts) cbuLog += `<li>Broken Parts: ${f.BrokenPartsRemark || f.brokenPartsRemark || ''}</li>`;
+          if (f.HasPaintDamage || f.hasPaintDamage) cbuLog += `<li>Paint Damage: ${f.PaintDamageRemark || f.paintDamageRemark || ''}</li>`;
+          if (f.ConditionRemarks || f.conditionRemarks) cbuLog += `<li>Remarks: ${f.ConditionRemarks || f.conditionRemarks}</li>`;
+          
+          cbuLog += `</ul>`;
+      } else {
+          cbuLog += `<p class="text-[10px] text-emerald-600 font-medium">All components are intact and matching.</p>`;
+      }
+
+      cbuLog += `</div></div>`;
+    });
+    cbuLog += '</div></div>';
+  }
+
+  let barcodeLog = '';
+  if (barcodes && barcodes.length > 0) {
+    barcodeLog = `<div class="mx-4 mt-6">
+      <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Scanned Barcodes</p>
+      <div class="grid grid-cols-1 gap-2">`;
+    barcodes.forEach(b => {
+      const bc = b.BarCode || b.barCode || b.Barcode || b.barcode || 'Unknown';
+      const hasCS = b.HasChecksheet || b.hasChecksheet;
+      barcodeLog += `<div ontouchend="window.handleChecklist('${bc}', '${data.DocketId || data.docketId || 0}')" 
+        class="px-3 py-3 rounded-xl border ${hasCS ? 'border-primary/40 bg-primary/5' : 'border-slate-200 bg-white'} flex items-center justify-between active:bg-slate-50 transition-colors cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] ${hasCS ? 'text-primary' : 'text-slate-400'}">qr_code_2</span>
+            <p class="text-xs font-bold ${hasCS ? 'text-primary' : 'text-slate-700'}">${bc}</p>
+          </div>
+          <div class="flex items-center gap-1">
+             ${hasCS ? '<span class="text-[9px] font-bold text-primary uppercase">Filled</span>' : '<span class="text-[9px] font-bold text-slate-400 uppercase">View Checklist</span>'}
+             <span class="material-symbols-outlined text-[14px] text-slate-300">chevron_right</span>
+          </div>
+        </div>`;
+    });
+    barcodeLog += '</div></div>';
   }
 
   const pdfBtn = (data?.PdfUrl || data?.pdfUrl) ? `<button onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'viewPdf',url:'${data.PdfUrl || data.pdfUrl}'}))" class="px-3 py-1.5 bg-red-500 text-white text-[10px] font-bold rounded-lg shadow-sm">VIEW PDF</button>` : '';
 
   const stylesInternal = `
-    body{font-family:'Inter',sans-serif;background:#f6f6f8;overflow-x:hidden;-webkit-user-select:none;user-select:none;}
+    body{font-family:'Inter',sans-serif;background:#f6f6f8;overflow-x:hidden;}
     .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
     .app-header{background:linear-gradient(135deg,#0A4A32,#16A085)!important;}
     #toast-container{position:fixed;top:12px;left:12px;right:12px;z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
@@ -182,7 +251,17 @@ function buildDetailHtml(
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <script>tailwind.config={theme:{extend:{colors:{primary:"#16A085"},fontFamily:{display:["Inter"]}}}}</script><style>${stylesInternal}</style>`;
+  <script>
+    tailwind.config={theme:{extend:{colors:{primary:"#16A085"},fontFamily:{display:["Inter"]}}}};
+    window.handleChecklist = function(barcode, docId) {
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({type:'viewChecklist', barcode: barcode, docId: docId}));
+      } else {
+        console.error('ReactNativeWebView not found');
+      }
+    };
+  </script>
+  <style>${stylesInternal}</style>`;
 
   if (!data || Object.keys(data).length === 0) {
     return '<html><head>' + headerMeta + '</head><body>' +
@@ -195,8 +274,8 @@ function buildDetailHtml(
   const htmlStart = '<html><head>' + headerMeta + '</head><body class="text-slate-900"><div class="flex flex-col h-[100dvh] max-w-md mx-auto bg-white shadow-xl overflow-hidden">';
   const headerUi = '<header class="app-header px-4 py-3 flex items-center gap-3 shrink-0 text-white shadow-md" style="padding-top:' + (statusBarHeight + 6) + 'px">' +
     '<button onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:\'back\'}))" class="p-2 bg-white/20 rounded-lg active:bg-white/30"><span class="material-symbols-outlined block text-xl">arrow_back</span></button>' +
-    '<div class="flex-1 min-w-0"><h1 class="text-base font-bold leading-tight truncate">Docket Detail</h1><p class="text-[10px] text-white/70">Tracking & POD</p></div>' +
-    '<span class="px-3 py-1 text-xs font-bold rounded-full ' + statusCss + ' shrink-0 truncate">' + status + '</span></header>';
+    '<div class="flex-1 min-w-0"><h1 class="text-base font-bold leading-tight truncate">Docket Detail v2</h1><p class="text-[10px] text-white/70">Tracking & POD</p></div>' +
+    '<span class="px-3 py-1 text-[10px] font-bold rounded-full ' + statusCss + ' max-w-[150px] truncate shrink-0">' + status + '</span></header>';
   
   const mainUi = '<main class="flex-1 overflow-y-auto pb-6">' +
     '<div class="mx-4 mt-4 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">' +
@@ -208,7 +287,7 @@ function buildDetailHtml(
     '</div>' +
     '<div class="mx-4 mt-5"><div><p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Proof of Delivery</p><p class="text-[10px] text-slate-400 mt-0.5">' + pods.length + ' images</p></div>' + podItems + sigGallery + '</div>' + 
     '<div class="mx-4 mt-6"><p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">Journey History</p>' + historyItems + '</div>' +
-    partLog + '<div style="height:40px"></div></main>';
+    partLog + cbuLog + barcodeLog + '<div style="height:40px"></div></main>';
 
   const footerUi = '';
   
@@ -242,14 +321,16 @@ export default function TrackDocketDetailScreen({ navigation, route }: any) {
   const [history, setHistory] = useState<any[]>([]);
   const [pods, setPods] = useState<any[]>([]);
   const [drsParts, setDrsParts] = useState<any[]>([]);
+  const [cbuForms, setCbuForms] = useState<any[]>([]);
+  const [barcodes, setBarcodes] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
   const [htmlContent, setHtmlContent] = useState('');
 
   const statusBarHeight = Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 20;
 
   useEffect(() => {
-    setHtmlContent(buildDetailHtml(docketNo, docketData, route?.params || {}, history, pods, drsParts, statusBarHeight));
-  }, [docketNo, docketData, history, pods, drsParts]);
+    setHtmlContent(buildDetailHtml(docketNo, docketData, route?.params || {}, history, pods, drsParts, cbuForms, barcodes, statusBarHeight));
+  }, [docketNo, docketData, history, pods, drsParts, cbuForms, barcodes]);
 
   const fetchDocketStatus = async () => {
     if (!session.accessToken) return;
@@ -264,6 +345,8 @@ export default function TrackDocketDetailScreen({ navigation, route }: any) {
       setHistory(payload?.History || payload?.history || []);
       setPods(payload?.Pods || payload?.pods || []);
       setDrsParts(payload?.DrsParts || payload?.drsParts || []);
+      setCbuForms(payload?.CbuForms || payload?.cbuForms || []);
+      setBarcodes(payload?.Barcodes || payload?.barcodes || []);
     } catch (err) { }
   };
 
@@ -290,11 +373,21 @@ export default function TrackDocketDetailScreen({ navigation, route }: any) {
   const onMessage = (event: any) => {
     try {
       const msg = JSON.parse(event.nativeEvent.data);
+      console.log('[TrackDocketDetail] Received Message:', msg);
       if (msg.type === 'back') navigation.goBack();
       else if (msg.type === 'uploadPod') uploadPod();
       else if (msg.type === 'viewPod' && msg.url) webviewRef.current?.injectJavaScript(`window.openFullScreen("${msg.url}"); true;`);
       else if (msg.type === 'viewPdf' && msg.url) navigation.navigate('PdfViewer', { pdfUrl: msg.url, docketNo });
-    } catch (e) { }
+      else if (msg.type === 'viewChecklist' && msg.barcode) {
+        navigation.navigate('CbuCheckSheet', {
+          documentId: msg.docId,
+          barcodeNo: msg.barcode,
+          readOnly: true
+        });
+      }
+    } catch (e) { 
+      console.error('[TrackDocketDetail] onMessage Error:', e);
+    }
   };
 
   return (

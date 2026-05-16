@@ -14,6 +14,7 @@ import TrackDocketDetailScreen from './src/screens/TrackDocketDetailScreen';
 import ScanPodScreen from './src/screens/ScanPodScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
+import SetupScreen from './src/screens/SetupScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import DocketEntryScreen from './src/screens/DocketEntryScreen';
 import UpdateDocketScreen from './src/screens/UpdateDocketScreen';
@@ -29,6 +30,7 @@ import PrsDrsScanScreen from './src/screens/PrsDrsScanScreen';
 import CbuCheckSheetScreen from './src/screens/CbuCheckSheetScreen';
 import DocketBarcodesScreen from './src/screens/DocketBarcodesScreen';
 import { API_BASE_USER } from './src/constants/api';
+import { initApiConfig } from './src/utils/apiConfig';
 import { ActiveNavProvider, useActiveNav } from './src/context/ActiveNavContext';
 import { GlobalActiveTripUI } from './src/components/GlobalActiveTripUI';
 import AppFooter from './src/components/AppFooter';
@@ -115,6 +117,7 @@ function AppContent({ isDarkMode, initialRoute, isReady }: { isDarkMode: boolean
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={initialRoute}>
+          <Stack.Screen name="Setup" component={SetupScreen} />
           <Stack.Screen name="Login" component={LoginScreen} />
           <Stack.Screen name="Register" component={RegisterScreen} />
           <Stack.Screen name="Dashboard" component={DashboardScreen} />
@@ -146,14 +149,30 @@ function AppContent({ isDarkMode, initialRoute, isReady }: { isDarkMode: boolean
   );
 }
 
+/**
+ * MAIN APP ENTRY POINT
+ * Handles initial routing, API configuration, and authentication state.
+ */
 export default function App() {
   const isDarkMode = useColorScheme() === 'dark';
   const [isReady, setIsReady] = useState(false);
   const [initialRoute, setInitialRoute] = useState('Login');
 
   useEffect(() => {
+    // Initializing dynamic API configuration before showing the app
     const checkLogin = async () => {
       try {
+        /*
+        // 1. Initialize API Domain & Company Name (Disabled for now)
+        const configExists = await initApiConfig();
+        if (!configExists) {
+          setInitialRoute('Setup');
+          setIsReady(true);
+          return;
+        }
+        */
+
+        // 2. Check Auth Session
         const token = await AsyncStorage.getItem('accessToken');
         const userId = await AsyncStorage.getItem('userId');
         const userName = await AsyncStorage.getItem('userName');

@@ -10,6 +10,11 @@ import { OfflineView } from '../components/OfflineView';
 // Simple in-memory session store (replace with SecureStorage later)
 export const session = { accessToken: '', refreshToken: '', userId: '', userName: '', companyId: '' };
 
+// New dynamic API logic - disabled for now
+/*
+import { API_BASE_USER as API_BASE, setCompanyName } from '../constants/api';
+*/
+// Restore original import
 import { API_BASE_USER as API_BASE } from '../constants/api';
 
 const SHARED_HEAD = `
@@ -320,6 +325,15 @@ export default function LoginScreen({ navigation }: any) {
             await AsyncStorage.setItem('userId', session.userId);
             await AsyncStorage.setItem('userName', session.userName);
             await AsyncStorage.setItem('companyId', session.companyId);
+            
+            /* 
+            // New dynamic branding logic - disabled for now
+            const companyName = data.DefaultCompanyName ?? data.CompanyName ?? data.defaultCompanyName ?? data.companyName;
+            if (companyName) {
+              await AsyncStorage.setItem('company_name', companyName);
+              setCompanyName(companyName);
+            }
+            */
 
             await initForUser(session.userId, session.accessToken);
             navigation.replace('Dashboard');

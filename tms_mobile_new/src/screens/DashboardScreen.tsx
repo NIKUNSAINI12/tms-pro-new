@@ -9,7 +9,7 @@ import { OfflineView } from '../components/OfflineView';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { session } from './LoginScreen';
-import { API_BASE, POD_BASE_URL } from '../constants/api';
+import { API_BASE, POD_BASE_URL, APP_COMPANY_NAME } from '../constants/api';
 import { getLocalAlerts, LocalAlert } from '../utils/localAlerts';
 import { HighlightedTripBar } from '../components/GlobalActiveTripUI';
 import { useActiveNav } from '../context/ActiveNavContext';
@@ -100,7 +100,7 @@ const buildDashboardHtml = (stats: any, drsStats: any, alerts: any[], supportPho
     <div class="flex ${ui.headerLogo} shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
       <span class="material-symbols-outlined ${ui.headerIcon}">local_shipping</span>
     </div>
-    <h2 class="text-slate-900 dark:text-slate-100 ${ui.headerText} font-bold leading-tight tracking-tight flex-1 ml-3">TMS Pro</h2>
+    <h2 class="text-slate-900 dark:text-slate-100 ${ui.headerText} font-bold leading-tight tracking-tight flex-1 ml-3">${APP_COMPANY_NAME}</h2>
     <div class="flex items-center gap-1.5">
       <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg px-1.5 py-0.5 mr-0.5">
         <button onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'callSupport', phone:'${supportPhone}'}))"
@@ -297,12 +297,11 @@ export default function DashboardScreen({ navigation }: any) {
   const webviewRef = useRef<WebView>(null);
   const [stats, setStats] = useState<any>({});
   const [drsStats, setDrsStats] = useState<any>({});
-  const [menuAccess, setMenuAccess] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
   const [supportPhone, setSupportPhone] = useState<string>('...');
   const [isLoading, setIsLoading] = useState(true);
   const [isWebviewLoaded, setIsWebviewLoaded] = useState(false);
-  const { initForUser, clearSession } = useActiveNav();
+  const { initForUser, clearSession, menuAccess, setMenuAccess, isMenuVisible } = useActiveNav();
 
   const [showScanModal, setShowScanModal] = useState(false);
 
@@ -316,11 +315,6 @@ export default function DashboardScreen({ navigation }: any) {
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const todayStr = () => new Date().toISOString().split('T')[0];
-
-  const isMenuVisible = (key: string) => {
-    const item = menuAccess?.find((a: any) => a.menuKey === key || a.MenuKey === key);
-    return item ? (item.isVisible || item.IsVisible) : false;
-  };
 
   const fetchNotifications = async (date: string) => {
     if (!session.accessToken) return;
@@ -403,7 +397,6 @@ export default function DashboardScreen({ navigation }: any) {
         setDrsStats(d.drsStats || d.DrsStats || {});
         const menuData = d.menuAccess || d.MenuAccess || [];
         setMenuAccess(menuData);
-        AsyncStorage.setItem('cachedMenuAccess', JSON.stringify(menuData));
         const serverAlerts = d.alerts || d.Alerts || [];
         const local = await getLocalAlerts();
         

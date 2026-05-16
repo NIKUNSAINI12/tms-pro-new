@@ -34,6 +34,9 @@ interface ActiveNavContextType {
     isPermissionGuideVisible: boolean;
     setIsPermissionGuideVisible: (v: boolean) => void;
     checkOverlayPermission: () => Promise<boolean>;
+    menuAccess: any[];
+    setMenuAccess: (data: any[]) => void;
+    isMenuVisible: (key: string) => boolean;
 }
 
 const ActiveNavContext = createContext<ActiveNavContextType | undefined>(undefined);
@@ -46,6 +49,22 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const [loadingGlobalData, setLoadingGlobalData] = useState(false);
     const [hasOverlayPermission, setHasOverlayPermission] = useState(true); // Default to true to avoid flicker
     const [isPermissionGuideVisible, setIsPermissionGuideVisible] = useState(false);
+    const [menuAccess, setMenuAccessState] = useState<any[]>([]);
+
+    const setMenuAccess = (data: any[]) => {
+        setMenuAccessState(data);
+        AsyncStorage.setItem('cachedMenuAccess', JSON.stringify(data));
+    };
+
+    const isMenuVisible = (key: string) => {
+        if (!key) return false;
+        const normalizedKey = key.toLowerCase();
+        const item = menuAccess?.find((a: any) => {
+            const mKey = (a.menuKey || a.MenuKey || '').toLowerCase();
+            return mKey === normalizedKey;
+        });
+        return item ? (item.isVisible === true || item.IsVisible === true || item.isVisible === 1 || item.IsVisible === 1) : false;
+    };
 
     const getStorageKey = (userId: string) => `@active_trip_${userId}`;
 
@@ -95,6 +114,14 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         } catch (e) {
             setActiveTrip(null);
         }
+
+        // 1.5 Load cached menu access
+        try {
+            const cached = await AsyncStorage.getItem('cachedMenuAccess');
+            if (cached) {
+                setMenuAccessState(JSON.parse(cached));
+            }
+        } catch (e) { }
 
         // 2. Pre-fetch global data (statuses & reasons)
         if (token) {
@@ -151,6 +178,7 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     const clearSession = () => {
         setActiveTrip(null);
+        setMenuAccessState([]);
     };
 
     const navigateToDestination = () => {
@@ -172,7 +200,7 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             activeTrip, statuses, reasons, userData, loadingGlobalData,
             startTrip, stopTrip, initForUser, clearSession, navigateToDestination,
             hasOverlayPermission, isPermissionGuideVisible, setIsPermissionGuideVisible,
-            checkOverlayPermission
+            checkOverlayPermission, menuAccess, setMenuAccess, isMenuVisible
         }}>
             {children}
         </ActiveNavContext.Provider>

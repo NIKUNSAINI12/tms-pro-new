@@ -35,7 +35,7 @@ const SectionHeader = ({ title, icon, color, expanded, onToggle }: any) => (
   </TouchableOpacity>
 );
 
-const CheckpointRow = memo(({ label, statusField, remarkField, value, remark, onUpdate }: any) => (
+const CheckpointRow = memo(({ label, statusField, remarkField, value, remark, onUpdate, disabled }: any) => (
   <View className="py-3 border-b border-gray-50">
     <View className="flex-row items-center justify-between mb-1">
       <Text className="text-gray-700 font-medium flex-1 mr-2">{label}</Text>
@@ -44,15 +44,17 @@ const CheckpointRow = memo(({ label, statusField, remarkField, value, remark, on
         <Switch
           value={value}
           onValueChange={(val) => onUpdate(statusField, val)}
+          disabled={disabled}
           trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
           thumbColor={value ? '#2563eb' : '#f8fafc'}
         />
       </View>
     </View>
     <TextInput
-      className="bg-gray-50 px-2 py-1.5 rounded border border-gray-100 text-gray-600 text-sm"
-      placeholder="Add remark..."
+      className={`bg-gray-50 px-2 py-1.5 rounded border border-gray-100 text-gray-600 text-sm ${disabled ? 'opacity-80' : ''}`}
+      placeholder={disabled ? "" : "Add remark..."}
       value={remark}
+      editable={!disabled}
       onChangeText={(val) => onUpdate(remarkField, val)}
     />
   </View>
@@ -61,7 +63,7 @@ const CheckpointRow = memo(({ label, statusField, remarkField, value, remark, on
 
 
 const CbuCheckSheetScreen = ({ route, navigation }: any) => {
-  const { documentId, barcodeNo } = route.params;
+  const { documentId, barcodeNo, readOnly = false } = route.params;
   const insets = useSafeAreaInsets();
   
   const [loading, setLoading] = useState(false);
@@ -154,7 +156,7 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
   // Handle back navigation protection separately
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (e: any) => {
-      if (!hasChanges || saving) return;
+      if (readOnly || !hasChanges || saving) return;
       e.preventDefault();
       Alert.alert('Discard changes?', 'You have unsaved changes.', [
         { text: "Stay", style: 'cancel' },
@@ -318,7 +320,13 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
       <View className="w-full items-center pt-2"><View className="w-10 h-1.5 bg-gray-300 rounded-full" /></View>
 
       <View className="bg-white px-4 py-3 border-b border-gray-100 flex-row items-center justify-between">
-        <View><Text className="text-lg font-bold text-gray-800">CBU Check Sheet</Text><Text className="text-gray-500 text-sm">{barcodeNo}</Text></View>
+        <View>
+          <View className="flex-row items-center">
+            <Text className="text-lg font-bold text-gray-800">CBU Check Sheet</Text>
+            {readOnly && <View className="ml-2 bg-gray-100 px-2 py-0.5 rounded"><Text className="text-[10px] font-bold text-gray-400 uppercase">View Only</Text></View>}
+          </View>
+          <Text className="text-gray-500 text-sm">{barcodeNo}</Text>
+        </View>
         <TouchableOpacity onPress={() => navigation.goBack()} className="bg-gray-100 p-2 rounded-full"><Icon name="close" size={20} color="#374151" /></TouchableOpacity>
       </View>
 
@@ -326,28 +334,31 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
         <SectionHeader title="VEHICLE IDENTIFICATION" icon="card-account-details" color="bg-blue-600" expanded={expandedSections.ident} onToggle={() => toggleSection('ident')} />
         {expandedSections.ident && (
           <View className="bg-white p-3 rounded-b-xl mb-4 border-l border-r border-b border-blue-50">
-            <View className="mb-3"><Text className="text-[10px] text-gray-500 font-bold uppercase">Model / Variant</Text><TextInput value={formData.modelVariant} onChangeText={t => updateField('modelVariant', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="Model name" /></View>
-            <View className="mb-3"><Text className="text-[10px] text-gray-500 font-bold uppercase">Color</Text><TextInput value={formData.modelColor} onChangeText={t => updateField('modelColor', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="Color" /></View>
-            <CheckpointRow label="Chassis No Match?" statusField="chassisNoMatch" remarkField="chassisNoRemark" value={formData.chassisNoMatch} remark={formData.chassisNoRemark} onUpdate={updateField} />
-            <CheckpointRow label="Engine No Match?" statusField="engineNoMatch" remarkField="engineNoRemark" value={formData.engineNoMatch} remark={formData.engineNoRemark} onUpdate={updateField} />
+            <View className="mb-3"><Text className="text-[10px] text-gray-500 font-bold uppercase">Model / Variant</Text><TextInput value={formData.modelVariant} editable={!readOnly} onChangeText={t => updateField('modelVariant', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="Model name" /></View>
+            <View className="mb-3"><Text className="text-[10px] text-gray-500 font-bold uppercase">Color</Text><TextInput value={formData.modelColor} editable={!readOnly} onChangeText={t => updateField('modelColor', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="Color" /></View>
+            <CheckpointRow label="Chassis No Match?" statusField="chassisNoMatch" remarkField="chassisNoRemark" value={formData.chassisNoMatch} remark={formData.chassisNoRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Engine No Match?" statusField="engineNoMatch" remarkField="engineNoRemark" value={formData.engineNoMatch} remark={formData.engineNoRemark} onUpdate={updateField} disabled={readOnly} />
             <View className="mt-2">
               <Text className="text-[10px] text-gray-500 font-bold uppercase">Mfg Date</Text>
               <View className="flex-row items-center border-b border-gray-100">
                 <TextInput
                   value={formData.mfgDate}
+                  editable={!readOnly}
                   onChangeText={t => updateField('mfgDate', t)}
                   className="flex-1 py-1 text-gray-800"
                   placeholder="YYYY-MM-DD"
                 />
-                <TouchableOpacity
-                  onPress={() => {
-                    setDpStep('year');
-                    setShowDatePicker(prev => !prev);
-                  }}
-                  className="p-1"
-                >
-                  <Icon name="calendar-month" size={22} color={showDatePicker ? '#1d4ed8' : '#2563eb'} />
-                </TouchableOpacity>
+                {!readOnly && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setDpStep('year');
+                      setShowDatePicker(prev => !prev);
+                    }}
+                    className="p-1"
+                  >
+                    <Icon name="calendar-month" size={22} color={showDatePicker ? '#1d4ed8' : '#2563eb'} />
+                  </TouchableOpacity>
+                )}
               </View>
 
               {showDatePicker && (() => {
@@ -455,50 +466,50 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
         <SectionHeader title="PHYSICAL CONDITION" icon="car-wrench" color="bg-orange-600" expanded={expandedSections.cond} onToggle={() => toggleSection('cond')} />
         {expandedSections.cond && (
           <View className="bg-white p-3 rounded-b-xl mb-4 border-l border-r border-b border-orange-50">
-            <CheckpointRow label="Scratches on body?" statusField="hasScratches" remarkField="scratchesRemark" value={formData.hasScratches} remark={formData.scratchesRemark} onUpdate={updateField} />
-            <CheckpointRow label="Dents on panels?" statusField="hasDents" remarkField="dentsRemark" value={formData.hasDents} remark={formData.dentsRemark} onUpdate={updateField} />
-            <CheckpointRow label="Broken plastic parts?" statusField="hasBrokenParts" remarkField="brokenPartsRemark" value={formData.hasBrokenParts} remark={formData.brokenPartsRemark} onUpdate={updateField} />
-            <CheckpointRow label="Paint damage?" statusField="hasPaintDamage" remarkField="paintDamageRemark" value={formData.hasPaintDamage} remark={formData.paintDamageRemark} onUpdate={updateField} />
-            <CheckpointRow label="Seat condition issues?" statusField="hasSeatIssues" remarkField="seatIssuesRemark" value={formData.hasSeatIssues} remark={formData.seatIssuesRemark} onUpdate={updateField} />
-            <CheckpointRow label="Rust marks?" statusField="hasRust" remarkField="rustRemark" value={formData.hasRust} remark={formData.rustRemark} onUpdate={updateField} />
-            <CheckpointRow label="Oil leakage?" statusField="hasOilLeakage" remarkField="oilLeakageRemark" value={formData.hasOilLeakage} remark={formData.oilLeakageRemark} onUpdate={updateField} />
-            <View className="mt-2"><Text className="text-[10px] text-gray-500 font-bold uppercase">Condition Remarks (General)</Text><TextInput value={formData.conditionRemarks} onChangeText={t => updateField('conditionRemarks', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="Any general condition notes" /></View>
-            <View className="mt-3"><Text className="text-[10px] text-gray-500 font-bold uppercase">Odometer Reading</Text><TextInput value={formData.odometerReading} onChangeText={t => updateField('odometerReading', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="e.g. 5 km" /></View>
+            <CheckpointRow label="Scratches on body?" statusField="hasScratches" remarkField="scratchesRemark" value={formData.hasScratches} remark={formData.scratchesRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Dents on panels?" statusField="hasDents" remarkField="dentsRemark" value={formData.hasDents} remark={formData.dentsRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Broken plastic parts?" statusField="hasBrokenParts" remarkField="brokenPartsRemark" value={formData.hasBrokenParts} remark={formData.brokenPartsRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Paint damage?" statusField="hasPaintDamage" remarkField="paintDamageRemark" value={formData.hasPaintDamage} remark={formData.paintDamageRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Seat condition issues?" statusField="hasSeatIssues" remarkField="seatIssuesRemark" value={formData.hasSeatIssues} remark={formData.seatIssuesRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Rust marks?" statusField="hasRust" remarkField="rustRemark" value={formData.hasRust} remark={formData.rustRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Oil leakage?" statusField="hasOilLeakage" remarkField="oilLeakageRemark" value={formData.hasOilLeakage} remark={formData.oilLeakageRemark} onUpdate={updateField} disabled={readOnly} />
+            <View className="mt-2"><Text className="text-[10px] text-gray-500 font-bold uppercase">Condition Remarks (General)</Text><TextInput value={formData.conditionRemarks} editable={!readOnly} onChangeText={t => updateField('conditionRemarks', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="Any general condition notes" /></View>
+            <View className="mt-3"><Text className="text-[10px] text-gray-500 font-bold uppercase">Odometer Reading</Text><TextInput value={formData.odometerReading} editable={!readOnly} onChangeText={t => updateField('odometerReading', t)} className="border-b border-gray-100 py-1 text-gray-800" placeholder="e.g. 5 km" /></View>
           </View>
         )}
 
         <SectionHeader title="ADDITIONAL CHECKS" icon="clipboard-plus" color="bg-teal-600" expanded={expandedSections.extra} onToggle={() => toggleSection('extra')} />
         {expandedSections.extra && (
           <View className="bg-white p-3 rounded-b-xl mb-4 border-l border-r border-b border-teal-50">
-            <CheckpointRow label="Horn Working?" statusField="hasHorn" remarkField="hornRemark" value={formData.hasHorn} remark={formData.hornRemark} onUpdate={updateField} />
-            <CheckpointRow label="All Lights Functional?" statusField="hasLights" remarkField="lightsRemark" value={formData.hasLights} remark={formData.lightsRemark} onUpdate={updateField} />
-            <CheckpointRow label="Protective Covers Intact?" statusField="hasProtectiveCovers" remarkField="protectiveCoversRemark" value={formData.hasProtectiveCovers} remark={formData.protectiveCoversRemark} onUpdate={updateField} />
-            <CheckpointRow label="Any Missing Packaging?" statusField="hasMissingPackaging" remarkField="missingPackagingRemark" value={formData.hasMissingPackaging} remark={formData.missingPackagingRemark} onUpdate={updateField} />
-            <CheckpointRow label="Tyre pressure OK?" statusField="hasTyrePressure" remarkField="tyrePressureRemark" value={formData.hasTyrePressure} remark={formData.tyrePressureRemark} onUpdate={updateField} />
-            <CheckpointRow label="Tyre Condition / Cuts?" statusField="hasTyreConditionCuts" remarkField="tyreConditionCutsRemark" value={formData.hasTyreConditionCuts} remark={formData.tyreConditionCutsRemark} onUpdate={updateField} />
-            <CheckpointRow label="Saree/Leg Guard Intact?" statusField="hasSareeGuardLegGuard" remarkField="sareeGuardLegGuardRemark" value={formData.hasSareeGuardLegGuard} remark={formData.sareeGuardLegGuardRemark} onUpdate={updateField} />
+            <CheckpointRow label="Horn Working?" statusField="hasHorn" remarkField="hornRemark" value={formData.hasHorn} remark={formData.hornRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="All Lights Functional?" statusField="hasLights" remarkField="lightsRemark" value={formData.hasLights} remark={formData.lightsRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Protective Covers Intact?" statusField="hasProtectiveCovers" remarkField="protectiveCoversRemark" value={formData.hasProtectiveCovers} remark={formData.protectiveCoversRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Any Missing Packaging?" statusField="hasMissingPackaging" remarkField="missingPackagingRemark" value={formData.hasMissingPackaging} remark={formData.missingPackagingRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Tyre pressure OK?" statusField="hasTyrePressure" remarkField="tyrePressureRemark" value={formData.hasTyrePressure} remark={formData.tyrePressureRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Tyre Condition / Cuts?" statusField="hasTyreConditionCuts" remarkField="tyreConditionCutsRemark" value={formData.hasTyreConditionCuts} remark={formData.tyreConditionCutsRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Saree/Leg Guard Intact?" statusField="hasSareeGuardLegGuard" remarkField="sareeGuardLegGuardRemark" value={formData.hasSareeGuardLegGuard} remark={formData.sareeGuardLegGuardRemark} onUpdate={updateField} disabled={readOnly} />
           </View>
         )}
 
         <SectionHeader title="ACCESSORIES CHECK" icon="toolbox" color="bg-green-600" expanded={expandedSections.acc} onToggle={() => toggleSection('acc')} />
         {expandedSections.acc && (
           <View className="bg-white p-3 rounded-b-xl mb-4 border-l border-r border-b border-green-50">
-            <CheckpointRow label="Side Mirrors" statusField="hasMirrors" remarkField="mirrorsRemark" value={formData.hasMirrors} remark={formData.mirrorsRemark} onUpdate={updateField} />
-            <CheckpointRow label="Tool Kit" statusField="hasToolKit" remarkField="toolKitRemark" value={formData.hasToolKit} remark={formData.toolKitRemark} onUpdate={updateField} />
-            <CheckpointRow label="Owner Manual" statusField="hasOwnerManual" remarkField="ownerManualRemark" value={formData.hasOwnerManual} remark={formData.ownerManualRemark} onUpdate={updateField} />
-            <CheckpointRow label="Spare Key" statusField="hasSpareKey" remarkField="spareKeyRemark" value={formData.hasSpareKey} remark={formData.spareKeyRemark} onUpdate={updateField} />
-            <CheckpointRow label="Plate Bracket" statusField="hasPlateBracket" remarkField="plateBracketRemark" value={formData.hasPlateBracket} remark={formData.plateBracketRemark} onUpdate={updateField} />
-            <CheckpointRow label="Indicators Working" statusField="hasIndicators" remarkField="indicatorsRemark" value={formData.hasIndicators} remark={formData.indicatorsRemark} onUpdate={updateField} />
+            <CheckpointRow label="Side Mirrors" statusField="hasMirrors" remarkField="mirrorsRemark" value={formData.hasMirrors} remark={formData.mirrorsRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Tool Kit" statusField="hasToolKit" remarkField="toolKitRemark" value={formData.hasToolKit} remark={formData.toolKitRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Owner Manual" statusField="hasOwnerManual" remarkField="ownerManualRemark" value={formData.hasOwnerManual} remark={formData.ownerManualRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Spare Key" statusField="hasSpareKey" remarkField="spareKeyRemark" value={formData.hasSpareKey} remark={formData.spareKeyRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Plate Bracket" statusField="hasPlateBracket" remarkField="plateBracketRemark" value={formData.hasPlateBracket} remark={formData.plateBracketRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Indicators Working" statusField="hasIndicators" remarkField="indicatorsRemark" value={formData.hasIndicators} remark={formData.indicatorsRemark} onUpdate={updateField} disabled={readOnly} />
           </View>
         )}
 
         <SectionHeader title="DOCUMENTATION" icon="file-document-check" color="bg-indigo-600" expanded={expandedSections.doc} onToggle={() => toggleSection('doc')} />
         {expandedSections.doc && (
           <View className="bg-white p-3 rounded-b-xl mb-4 border-l border-r border-b border-indigo-50">
-            <CheckpointRow label="Invoice Copy" statusField="hasInvoice" remarkField="invoiceRemark" value={formData.hasInvoice} remark={formData.invoiceRemark} onUpdate={updateField} />
-            <CheckpointRow label="E-Way Bill" statusField="hasEwayBill" remarkField="ewayBillRemark" value={formData.hasEwayBill} remark={formData.ewayBillRemark} onUpdate={updateField} />
-            <CheckpointRow label="Despatch List" statusField="hasDespatchList" remarkField="despatchListRemark" value={formData.hasDespatchList} remark={formData.despatchListRemark} onUpdate={updateField} />
-            <CheckpointRow label="PDI Clearance" statusField="hasPdiClearance" remarkField="pdiClearanceRemark" value={formData.hasPdiClearance} remark={formData.pdiClearanceRemark} onUpdate={updateField} />
+            <CheckpointRow label="Invoice Copy" statusField="hasInvoice" remarkField="invoiceRemark" value={formData.hasInvoice} remark={formData.invoiceRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="E-Way Bill" statusField="hasEwayBill" remarkField="ewayBillRemark" value={formData.hasEwayBill} remark={formData.ewayBillRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="Despatch List" statusField="hasDespatchList" remarkField="despatchListRemark" value={formData.hasDespatchList} remark={formData.despatchListRemark} onUpdate={updateField} disabled={readOnly} />
+            <CheckpointRow label="PDI Clearance" statusField="hasPdiClearance" remarkField="pdiClearanceRemark" value={formData.hasPdiClearance} remark={formData.pdiClearanceRemark} onUpdate={updateField} disabled={readOnly} />
           </View>
         )}
 
@@ -514,33 +525,38 @@ const CbuCheckSheetScreen = ({ route, navigation }: any) => {
                     className="w-full h-48 rounded-xl bg-gray-100" 
                     resizeMode="cover"
                   />
-                  <TouchableOpacity 
-                    onPress={takePhoto}
-                    className="absolute bottom-2 right-2 bg-blue-600 p-2 rounded-full shadow"
-                  >
-                    <Icon name="camera-retake" size={20} color="#fff" />
-                  </TouchableOpacity>
+                  {!readOnly && (
+                    <TouchableOpacity 
+                      onPress={takePhoto}
+                      className="absolute bottom-2 right-2 bg-blue-600 p-2 rounded-full shadow"
+                    >
+                      <Icon name="camera-retake" size={20} color="#fff" />
+                    </TouchableOpacity>
+                  )}
                 </View>
               ) : (
                 <TouchableOpacity 
                   onPress={takePhoto}
+                  disabled={readOnly}
                   className="w-full h-40 border-2 border-dashed border-gray-200 rounded-xl flex-row justify-center items-center bg-gray-50"
                 >
                   <Icon name="camera-plus" size={32} color="#94a3b8" />
-                  <Text className="ml-2 text-gray-400 font-bold">Capture Photo</Text>
+                  <Text className="ml-2 text-gray-400 font-bold">{readOnly ? 'No Photo Available' : 'Capture Photo'}</Text>
                 </TouchableOpacity>
               )}
             </View>
-            <CheckpointRow label="Final Damage Recorded?" statusField="damageRecorded" remarkField="damageDetails" value={formData.damageRecorded} remark={formData.damageDetails} onUpdate={updateField} />
+            <CheckpointRow label="Final Damage Recorded?" statusField="damageRecorded" remarkField="damageDetails" value={formData.damageRecorded} remark={formData.damageDetails} onUpdate={updateField} disabled={readOnly} />
           </View>
         )}
       </ScrollView>
 
-      <View className="bg-white border-t border-gray-200" style={{ padding: 16, paddingBottom: Math.max(insets.bottom, 16) }}>
-        <TouchableOpacity onPress={handleSave} disabled={saving} className={`h-12 rounded-xl flex-row justify-center items-center ${saving ? 'bg-blue-300' : 'bg-blue-600'}`}>
-          {saving ? <ActivityIndicator color="#fff" /> : <><Icon name="content-save-check" size={20} color="#fff" /><Text className="text-white font-bold ml-2">Submit Check Sheet</Text></>}
-        </TouchableOpacity>
-      </View>
+      {!readOnly && (
+        <View className="bg-white border-t border-gray-200" style={{ padding: 16, paddingBottom: Math.max(insets.bottom, 16) }}>
+          <TouchableOpacity onPress={handleSave} disabled={saving} className={`h-12 rounded-xl flex-row justify-center items-center ${saving ? 'bg-blue-300' : 'bg-blue-600'}`}>
+            {saving ? <ActivityIndicator color="#fff" /> : <><Icon name="content-save-check" size={20} color="#fff" /><Text className="text-white font-bold ml-2">Submit Check Sheet</Text></>}
+          </TouchableOpacity>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 };

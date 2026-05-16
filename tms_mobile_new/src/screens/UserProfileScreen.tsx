@@ -4,11 +4,11 @@ import WebView from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Tts from 'react-native-tts';
 import { session } from './LoginScreen';
-import { API_BASE } from '../constants/api';
+import { API_BASE, APP_VERSION } from '../constants/api';
 import { TOAST_CSS, TOAST_JS } from '../utils/toastSnippet';
 import AppFooter from '../components/AppFooter';
 
-const USER_PROFILE_HTML = (userId: string, userName: string, userEmail: string, userRole: string, currentLang: string) => `<!DOCTYPE html>
+const USER_PROFILE_HTML = (userId: string, userName: string, userEmail: string, userRole: string, currentLang: string, appVersion: string) => `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport"/>
@@ -106,6 +106,13 @@ const USER_PROFILE_HTML = (userId: string, userName: string, userEmail: string, 
         <button onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'testVoice'}))" class="w-full mt-2 mb-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition-transform flex items-center justify-center gap-2">
           <span class="material-symbols-outlined text-sm">volume_up</span> Test Voice Output
         </button>
+      </div>
+
+      <!-- App Info Section -->
+      <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-8 mb-3 ml-1">App Info</h3>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-4 shadow-sm flex justify-between items-center mb-6">
+         <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">App Version</span>
+         <span class="text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-1 rounded-md">${appVersion}</span>
       </div>
 
       <!-- Security Section -->
@@ -216,7 +223,8 @@ export default function UserProfileScreen({ navigation }: any) {
               session.userName || 'John Doe',
               (session.userName || 'user').toLowerCase().replace(/ /g, '.') + '@fleet.com',
               'Driver',
-              userLang
+              userLang,
+              APP_VERSION
             )
           }}
           onMessage={handleMessage}

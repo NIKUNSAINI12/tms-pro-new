@@ -3,11 +3,13 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useActiveNav } from '../context/ActiveNavContext';
 
 const AppFooter = () => {
     const navigation = useNavigation<any>();
     const route = useRoute();
     const insets = useSafeAreaInsets();
+    const { isMenuVisible } = useActiveNav();
     const currentRoute = route?.name || '';
 
     // List of screens where the footer should NOT be shown
@@ -18,22 +20,39 @@ const AppFooter = () => {
     }
 
     const tabs = [
-        { name: 'Dashboard', label: 'Home', icon: 'home' },
-        { name: 'DocketDelivery', label: 'Deliveries', icon: 'inventory' },
-        { name: 'TrackDocketList', label: 'Track', icon: 'local-shipping' },
-        { name: 'ScanPodSearch', label: 'Scan POD', icon: 'qr-code-scanner' },
+        { name: 'Dashboard', label: 'Home', icon: 'home', menuKey: 'dashboard' },
+        { name: 'Deliveries', label: 'Deliveries', icon: 'inventory', menuKey: 'drsDelivery', altKey: 'docketDelivery' },
+        { name: 'TrackDocketList', label: 'Track', icon: 'local-shipping', menuKey: 'trackDocket' },
+        { name: 'ScanPodSearch', label: 'Scan POD', icon: 'qr-code-scanner', menuKey: 'scanPod' },
     ];
 
-    const handlePress = (target: string) => {
-        if (currentRoute !== target) {
-            navigation.navigate(target);
+    const visibleTabs = tabs.filter(tab => {
+        if (tab.name === 'Dashboard') return true;
+        const mainVisible = isMenuVisible(tab.menuKey);
+        const altVisible = tab.altKey ? isMenuVisible(tab.altKey) : false;
+        return mainVisible || altVisible;
+    });
+
+    const handlePress = (tabName: string) => {
+        if (currentRoute === tabName) return;
+
+        if (tabName === 'Deliveries') {
+            // Prioritize DRS if available, else Manual
+            if (isMenuVisible('drsDelivery')) {
+                navigation.navigate('DrsDeliveryList');
+            } else if (isMenuVisible('docketDelivery')) {
+                navigation.navigate('DocketDelivery');
+            }
+            return;
         }
+
+        navigation.navigate(tabName);
     };
 
     return (
         <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-            {tabs.map((tab) => {
-                const isActive = currentRoute === tab.name;
+            {visibleTabs.map((tab) => {
+                const isActive = currentRoute === tab.name || (tab.name === 'Deliveries' && (currentRoute === 'DrsDeliveryList' || currentRoute === 'DocketDelivery'));
                 return (
                     <TouchableOpacity
                         key={tab.name}
