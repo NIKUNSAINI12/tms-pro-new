@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, Platform } from 'react-native';
 import WebView from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNetInfo } from '@react-native-community/netinfo';
@@ -10,12 +10,8 @@ import { OfflineView } from '../components/OfflineView';
 // Simple in-memory session store (replace with SecureStorage later)
 export const session = { accessToken: '', refreshToken: '', userId: '', userName: '', companyId: '' };
 
-// New dynamic API logic - disabled for now
-/*
+// Importing dynamic API constants and the setter for the company name
 import { API_BASE_USER as API_BASE, setCompanyName } from '../constants/api';
-*/
-// Restore original import
-import { API_BASE_USER as API_BASE } from '../constants/api';
 
 const SHARED_HEAD = `
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -233,7 +229,7 @@ ${SHARED_HEAD}
 })();
 </script></body></html>`;
 
-export default function LoginScreen({ navigation }: any) {
+export default function LoginScreen({ navigation, route }: any) {
   const { isConnected } = useNetInfo();
   const webviewRef = useRef<WebView>(null);
   const [screen, setScreen] = useState<'login' | 'otp'>('login');
@@ -326,14 +322,13 @@ export default function LoginScreen({ navigation }: any) {
             await AsyncStorage.setItem('userName', session.userName);
             await AsyncStorage.setItem('companyId', session.companyId);
             
-            /* 
-            // New dynamic branding logic - disabled for now
+            // Synchronize Company Name from the backend (DefaultCompanyName) 
+            // and update the global branding state.
             const companyName = data.DefaultCompanyName ?? data.CompanyName ?? data.defaultCompanyName ?? data.companyName;
             if (companyName) {
               await AsyncStorage.setItem('company_name', companyName);
               setCompanyName(companyName);
             }
-            */
 
             await initForUser(session.userId, session.accessToken);
             navigation.replace('Dashboard');
@@ -353,7 +348,8 @@ export default function LoginScreen({ navigation }: any) {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: StatusBar.currentHeight || 0 }]}>
+    <View style={[styles.container, { paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0 }]}>
+      <StatusBar barStyle="light-content" backgroundColor="#16A085" translucent={true} />
       <WebView
         ref={webviewRef}
         originWhitelist={['*']}
@@ -362,6 +358,19 @@ export default function LoginScreen({ navigation }: any) {
         javaScriptEnabled={true}
         domStorageEnabled={true}
         style={styles.webview}
+        onLoadEnd={() => {
+          if (screen === 'login' && route?.params?.successMessage) {
+            const msg = route.params.successMessage;
+            webviewRef.current?.injectJavaScript(`
+              setTimeout(function() {
+                if (typeof showToast === 'function') {
+                  showToast('success', 'Verification Successful', '${msg.replace(/'/g, "\\'")}', 4000);
+                }
+              }, 600);
+              true;
+            `);
+          }
+        }}
       />
     </View>
   );

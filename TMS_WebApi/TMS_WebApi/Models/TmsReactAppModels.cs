@@ -65,6 +65,11 @@ namespace TMSWebAPI.Models
         public string PdfUrl { get; set; }
         public string PodDate { get; set; }
         public string ReceiverName { get; set; }
+        
+        // Added Address Fields for Tracking App
+        public string ConsigneeAddress { get; set; }
+        public string ConsigneeCity { get; set; }
+        public string ConsigneePincode { get; set; }
     }
 
     public class DocketStatusHistoryDto
@@ -75,6 +80,9 @@ namespace TMSWebAPI.Models
         public string Location { get; set; }
         public string Remark { get; set; }
         public bool IsActive { get; set; }
+        public string StatusPhotoName { get; set; }
+        public string StatusPhotoType { get; set; }
+        public string StatusPhotoUrl { get; set; }
     }
 
     public class DocketPodDto
@@ -208,6 +216,7 @@ namespace TMSWebAPI.Models
         public bool IsVisible { get; set; }
         public string Category { get; set; }
         public int? AllowedDistance { get; set; }
+        public bool IsRequired { get; set; } // Whether this menu item is mandatory (e.g., photo must be captured)
     }
 
     public class DashboardAlertDto
@@ -316,6 +325,14 @@ namespace TMSWebAPI.Models
         public string Latitude { get; set; }
         public string Longitude { get; set; }
         public int HasParts { get; set; }
+
+        // Added for Pre-fill Support
+        public string? DeliveryPersonName { get; set; }
+        public string? PersonName { get; set; } // Alias for convenience
+        public string? Remark { get; set; }
+        public int? PartDeliveryReasonId { get; set; }
+        public int? UndeliveredReasonId { get; set; }
+        public bool? IsRTO { get; set; }
     }
 
     [System.Xml.Serialization.XmlRoot("DrsClose")]
@@ -369,6 +386,7 @@ namespace TMSWebAPI.Models
         public bool IsRto { get; set; }
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
+        public string? UpdateSource { get; set; }
     // Removed DeliveredPartItem from here
         [System.Xml.Serialization.XmlIgnore]
         public string? DocumentName { get; set; } // POD filename
@@ -381,6 +399,12 @@ namespace TMSWebAPI.Models
         
         [System.Xml.Serialization.XmlIgnore]
         public string? SignatureName { get; set; } // Signature filename
+
+        [System.Xml.Serialization.XmlIgnore]
+        public string? ActionPhotoBase64 { get; set; } // Custom action status photo (Delivered/Partial/Undelivered)
+
+        [System.Xml.Serialization.XmlIgnore]
+        public string? ActionPhotoType { get; set; } // 'Delivered', 'Partial', 'Undelivered'
 
         [System.Xml.Serialization.XmlIgnore]
         public bool IsChecked { get; set; }

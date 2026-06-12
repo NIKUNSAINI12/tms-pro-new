@@ -29,6 +29,13 @@ function buildDetailHtml(
   const origin = getVal(data?.Origin || data?.origin, routeParams?.origin);
   const destination = getVal(data?.Destination || data?.destination, routeParams?.destination);
   const consignee = getVal(data?.ConsigneeName || data?.consigneeName, routeParams?.consignee);
+  
+  const address = data?.ConsigneeAddress || data?.consigneeAddress || '';
+  const city = data?.ConsigneeCity || data?.consigneeCity || '';
+  const pincode = data?.ConsigneePincode || data?.consigneePincode || '';
+  let fullAddress = [address, city, pincode].filter(Boolean).join(', ');
+  if (!fullAddress) fullAddress = 'Address not available';
+
   const status = data?.DocketStatus || data?.docketStatus || 'At Booking Location';
   const statusId: number = data?.StatusId || data?.statusId || 1;
   const delivered = [6, 7].includes(statusId) || data?.IsDelivered === true;
@@ -50,7 +57,7 @@ function buildDetailHtml(
       const url = (filename.indexOf('http') === 0 || filename.indexOf('data:') === 0) ? filename : (POD_BASE_URL + filename);
       const uploadedOnVar = p.UploadedOn || p.uploadedOn;
       const uploadedOn = uploadedOnVar ? new Date(uploadedOnVar).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-      
+
       podItems += `<div class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
             <div class="relative">
               <img src="${url}" class="w-full h-32 object-cover bg-slate-100"
@@ -108,6 +115,14 @@ function buildDetailHtml(
       const loc = h.Location || h.location || '';
       const remark = h.Remark || h.remark || '';
       const label = h.Status || h.status || 'Unknown';
+      const photoUrl = h.StatusPhotoUrl || h.statusPhotoUrl || '';
+      const photoHtml = photoUrl ? `
+        <div class="mt-2 rounded-xl overflow-hidden border border-slate-200 bg-white max-w-[120px] shadow-sm">
+          <img src="${photoUrl}" class="w-full h-20 object-cover bg-slate-50"
+            onerror="this.src=''; this.parentElement.innerHTML='<div class=\\'flex items-center justify-center h-20 bg-slate-50\\'><span class=\\'material-symbols-outlined text-slate-300 text-xl\\'>broken_image</span></div>'"
+            onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:'viewPod',url:decodeURIComponent('${encodeURIComponent(photoUrl)}')}))" />
+        </div>` : '';
+
       historyItems += `<div class="flex gap-2.5">
           <div class="flex flex-col items-center">
             <div class="w-6 h-6 rounded-full ${isFirst ? 'bg-primary ring-2 ring-primary/20' : 'bg-slate-200'} flex items-center justify-center shrink-0 z-10 mt-0.5">
@@ -123,6 +138,7 @@ function buildDetailHtml(
                 <span class="text-[9px] text-slate-400 bg-slate-100 px-1 py-0.5 rounded">${dateStr}</span>
                 <span class="text-[9px] text-slate-400 bg-slate-100 px-1 py-0.5 rounded">${timeStr}</span>
             </div>
+            ${photoHtml}
           </div>
         </div>`;
     });
@@ -189,21 +205,21 @@ function buildDetailHtml(
             </div>`;
 
       if (f.OdometerReading || f.odometerReading) {
-          cbuLog += `<p class="text-[10px] text-slate-500 mb-2">Odometer: <span class="font-semibold text-slate-700">${f.OdometerReading || f.odometerReading} km</span></p>`;
+        cbuLog += `<p class="text-[10px] text-slate-500 mb-2">Odometer: <span class="font-semibold text-slate-700">${f.OdometerReading || f.odometerReading} km</span></p>`;
       }
 
       if (hasIssues) {
-          cbuLog += `<p class="text-[10px] text-red-500 font-bold mb-1 mt-2">Identified Exceptions:</p><ul class="pl-4 list-disc text-[10px] text-slate-600 space-y-1">`;
-          
-          if (f.HasScratches || f.hasScratches) cbuLog += `<li>Scratches: ${f.ScratchesRemark || f.scratchesRemark || ''}</li>`;
-          if (f.HasDents || f.hasDents) cbuLog += `<li>Dents: ${f.DentsRemark || f.dentsRemark || ''}</li>`;
-          if (f.HasBrokenParts || f.hasBrokenParts) cbuLog += `<li>Broken Parts: ${f.BrokenPartsRemark || f.brokenPartsRemark || ''}</li>`;
-          if (f.HasPaintDamage || f.hasPaintDamage) cbuLog += `<li>Paint Damage: ${f.PaintDamageRemark || f.paintDamageRemark || ''}</li>`;
-          if (f.ConditionRemarks || f.conditionRemarks) cbuLog += `<li>Remarks: ${f.ConditionRemarks || f.conditionRemarks}</li>`;
-          
-          cbuLog += `</ul>`;
+        cbuLog += `<p class="text-[10px] text-red-500 font-bold mb-1 mt-2">Identified Exceptions:</p><ul class="pl-4 list-disc text-[10px] text-slate-600 space-y-1">`;
+
+        if (f.HasScratches || f.hasScratches) cbuLog += `<li>Scratches: ${f.ScratchesRemark || f.scratchesRemark || ''}</li>`;
+        if (f.HasDents || f.hasDents) cbuLog += `<li>Dents: ${f.DentsRemark || f.dentsRemark || ''}</li>`;
+        if (f.HasBrokenParts || f.hasBrokenParts) cbuLog += `<li>Broken Parts: ${f.BrokenPartsRemark || f.brokenPartsRemark || ''}</li>`;
+        if (f.HasPaintDamage || f.hasPaintDamage) cbuLog += `<li>Paint Damage: ${f.PaintDamageRemark || f.paintDamageRemark || ''}</li>`;
+        if (f.ConditionRemarks || f.conditionRemarks) cbuLog += `<li>Remarks: ${f.ConditionRemarks || f.conditionRemarks}</li>`;
+
+        cbuLog += `</ul>`;
       } else {
-          cbuLog += `<p class="text-[10px] text-emerald-600 font-medium">All components are intact and matching.</p>`;
+        cbuLog += `<p class="text-[10px] text-emerald-600 font-medium">All components are intact and matching.</p>`;
       }
 
       cbuLog += `</div></div>`;
@@ -265,48 +281,48 @@ function buildDetailHtml(
 
   if (!data || Object.keys(data).length === 0) {
     return '<html><head>' + headerMeta + '</head><body>' +
-    '<div class="flex flex-col h-[100dvh] max-w-md mx-auto overflow-hidden">' +
-    '<header class="app-header px-4 py-3 flex items-center gap-3 shadow-lg" style="padding-top:' + (statusBarHeight + 6) + 'px"><div class="flex-1 text-white font-bold">Docket Detail</div></header>' +
-    '<main class="flex-1 flex items-center justify-center"><span class="material-symbols-outlined animate-spin text-primary text-4xl">sync</span></main>' +
-    '</div></body></html>';
+      '<div class="flex flex-col h-[100dvh] max-w-md mx-auto overflow-hidden">' +
+      '<header class="app-header px-4 py-3 flex items-center gap-3 shadow-lg" style="padding-top:' + (statusBarHeight + 6) + 'px"><div class="flex-1 text-white font-bold">Docket Detail</div></header>' +
+      '<main class="flex-1 flex items-center justify-center"><span class="material-symbols-outlined animate-spin text-primary text-4xl">sync</span></main>' +
+      '</div></body></html>';
   }
 
   const htmlStart = '<html><head>' + headerMeta + '</head><body class="text-slate-900"><div class="flex flex-col h-[100dvh] max-w-md mx-auto bg-white shadow-xl overflow-hidden">';
   const headerUi = '<header class="app-header px-4 py-3 flex items-center gap-3 shrink-0 text-white shadow-md" style="padding-top:' + (statusBarHeight + 6) + 'px">' +
     '<button onclick="window.ReactNativeWebView.postMessage(JSON.stringify({type:\'back\'}))" class="p-2 bg-white/20 rounded-lg active:bg-white/30"><span class="material-symbols-outlined block text-xl">arrow_back</span></button>' +
-    '<div class="flex-1 min-w-0"><h1 class="text-base font-bold leading-tight truncate">Docket Detail v2</h1><p class="text-[10px] text-white/70">Tracking & POD</p></div>' +
+    '<div class="flex-1 min-w-0"><h1 class="text-base font-bold leading-tight truncate">Docket Detail</h1><p class="text-[10px] text-white/70">Tracking & POD</p></div>' +
     '<span class="px-3 py-1 text-[10px] font-bold rounded-full ' + statusCss + ' max-w-[150px] truncate shrink-0">' + status + '</span></header>';
-  
+
   const mainUi = '<main class="flex-1 overflow-y-auto pb-6">' +
     '<div class="mx-4 mt-4 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">' +
-      '<div class="px-4 py-3 bg-primary/5 border-b border-primary/10 flex items-center justify-between">' +
-        '<div><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Docket No</p><p class="text-xl font-bold text-primary">' + docketNo + '</p></div>' + pdfBtn +
-      '</div>' +
-      '<div class="grid grid-cols-2 divide-x divide-slate-100"><div class="px-4 py-3"><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">From</p><p class="text-sm font-semibold">' + origin + '</p></div><div class="px-4 py-3"><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">To</p><p class="text-sm font-semibold">' + destination + '</p></div></div>' +
-      '<div class="px-4 py-3 border-t border-slate-100 flex items-center gap-2"><span class="material-symbols-outlined text-slate-400 text-sm">person</span><div><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Consignee</p><p class="text-sm font-semibold">' + consignee + '</p></div></div>' +
+    '<div class="px-4 py-3 bg-primary/5 border-b border-primary/10 flex items-center justify-between">' +
+    '<div><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Docket No</p><p class="text-xl font-bold text-primary">' + docketNo + '</p></div>' + pdfBtn +
     '</div>' +
-    '<div class="mx-4 mt-5"><div><p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Proof of Delivery</p><p class="text-[10px] text-slate-400 mt-0.5">' + pods.length + ' images</p></div>' + podItems + sigGallery + '</div>' + 
+    '<div class="grid grid-cols-2 divide-x divide-slate-100"><div class="px-4 py-3"><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">From</p><p class="text-sm font-semibold">' + origin + '</p></div><div class="px-4 py-3"><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">To</p><p class="text-sm font-semibold">' + destination + '</p></div></div>' +
+    '<div class="px-4 py-3 border-t border-slate-100 flex items-start gap-2"><span class="material-symbols-outlined text-slate-400 text-sm mt-0.5">person</span><div><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Consignee</p><p class="text-sm font-semibold">' + consignee + '</p><p class="text-[11px] text-slate-500 mt-0.5">' + fullAddress + '</p></div></div>' +
+    '</div>' +
+    '<div class="mx-4 mt-5"><div><p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Proof of Delivery</p><p class="text-[10px] text-slate-400 mt-0.5">' + pods.length + ' images</p></div>' + podItems + sigGallery + '</div>' +
     '<div class="mx-4 mt-6"><p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">Journey History</p>' + historyItems + '</div>' +
     partLog + cbuLog + barcodeLog + '<div style="height:40px"></div></main>';
 
   const footerUi = '';
-  
+
   const scriptZoom = '<script>' +
     'window.openFullScreen = function(url) {' +
-      'if (document.getElementById("pod_modal_zoom")) return;' +
-      'let scale = 1, lastScale = 1; let posX = 0, posY = 0; let lastPosX = 0, lastPosY = 0; let dist = 0, initialDist = 0;' +
-      'const modal = document.createElement("div"); modal.id = "pod_modal_zoom";' +
-      'modal.innerHTML = \'<div style="position:absolute;top:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px;padding-top:' + (statusBarHeight + 8) + 'px;z-index:9999999;background:linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);"><div id="zoomBadge" style="color:white;font-size:12px;font-weight:bold;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.2);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.2);">Zoom: 100%</div><div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;cursor:pointer;" onclick="window.closeFullScreen()"><span class="material-symbols-outlined" style="font-weight:bold;font-size:24px;">close</span></div></div><div id="zoomContainer" style="flex:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:black;"><img id="zoomImg" src="\' + url + \'" style="max-width:100%;max-height:100%;object-fit:contain;transition:transform 100ms ease-out;transform: translate3d(0,0,0) scale(1);" /></div><div style="position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;z-index:9999999;"><div style="display:flex;background:rgba(0,0,0,0.5);backdrop-filter:blur(24px);border-radius:999px;padding:6px;border:1px solid rgba(255,255,255,0.15);box-shadow:0 15px 50px rgba(0,0,0,0.6);"><button style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:white;background:transparent;border:none;outline:none;padding:0;" onclick="window.modZoom(-0.5)"><span class="material-symbols-outlined" style="font-size:28px;">zoom_out</span></button><div style="width:1px;height:24px;background:rgba(255,255,255,0.2);align-self:center;margin:0 4px;"></div><button style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:white;background:transparent;border:none;outline:none;padding:0;" onclick="window.modZoom(0.5)"><span class="material-symbols-outlined" style="font-size:28px;">zoom_in</span></button></div></div>\';' +
-      'document.body.appendChild(modal);' +
-      'const img = document.getElementById("zoomImg"); const badge = document.getElementById("zoomBadge"); const container = document.getElementById("zoomContainer");' +
-      'const update = function() { scale = Math.min(Math.max(1, scale), 6); img.style.transform = "translate3d(" + posX + "px, " + posY + "px, 0) scale(" + scale + ")"; badge.innerText = "Zoom: " + Math.round(scale * 100) + "%"; };' +
-      'window.modZoom = function(delta) { scale += delta; if(scale <= 1) { scale = 1; posX = 0; posY = 0; } update(); };' +
-      'window.closeFullScreen = function() { document.getElementById("pod_modal_zoom").remove(); };' +
-      'container.addEventListener("touchstart", function(e) { if (e.touches.length === 2) initialDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); else { lastPosX = e.touches[0].pageX - posX; lastPosY = e.touches[0].pageY - posY; } }, { passive: false });' +
-      'container.addEventListener("touchmove", function(e) { e.preventDefault(); if (e.touches.length === 2 && initialDist > 0) { dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); scale = Math.min(Math.max(1, lastScale * (dist / initialDist)), 6); update(); } else if (e.touches.length === 1 && scale > 1) { posX = e.touches[0].pageX - lastPosX; posY = e.touches[0].pageY - lastPosY; update(); } }, { passive: false });' +
-      'container.addEventListener("touchend", function(e) { lastScale = scale; if (scale <= 1) { posX = 0; posY = 0; } update(); });' +
+    'if (document.getElementById("pod_modal_zoom")) return;' +
+    'let scale = 1, lastScale = 1; let posX = 0, posY = 0; let lastPosX = 0, lastPosY = 0; let dist = 0, initialDist = 0;' +
+    'const modal = document.createElement("div"); modal.id = "pod_modal_zoom";' +
+    'modal.innerHTML = \'<div style="position:absolute;top:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px;padding-top:' + (statusBarHeight + 8) + 'px;z-index:9999999;background:linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);"><div id="zoomBadge" style="color:white;font-size:12px;font-weight:bold;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.2);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.2);">Zoom: 100%</div><div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;cursor:pointer;" onclick="window.closeFullScreen()"><span class="material-symbols-outlined" style="font-weight:bold;font-size:24px;">close</span></div></div><div id="zoomContainer" style="flex:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:black;"><img id="zoomImg" src="\' + url + \'" style="max-width:100%;max-height:100%;object-fit:contain;transition:transform 100ms ease-out;transform: translate3d(0,0,0) scale(1);" /></div><div style="position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;z-index:9999999;"><div style="display:flex;background:rgba(0,0,0,0.5);backdrop-filter:blur(24px);border-radius:999px;padding:6px;border:1px solid rgba(255,255,255,0.15);box-shadow:0 15px 50px rgba(0,0,0,0.6);"><button style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:white;background:transparent;border:none;outline:none;padding:0;" onclick="window.modZoom(-0.5)"><span class="material-symbols-outlined" style="font-size:28px;">zoom_out</span></button><div style="width:1px;height:24px;background:rgba(255,255,255,0.2);align-self:center;margin:0 4px;"></div><button style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:white;background:transparent;border:none;outline:none;padding:0;" onclick="window.modZoom(0.5)"><span class="material-symbols-outlined" style="font-size:28px;">zoom_in</span></button></div></div>\';' +
+    'document.body.appendChild(modal);' +
+    'const img = document.getElementById("zoomImg"); const badge = document.getElementById("zoomBadge"); const container = document.getElementById("zoomContainer");' +
+    'const update = function() { scale = Math.min(Math.max(1, scale), 6); img.style.transform = "translate3d(" + posX + "px, " + posY + "px, 0) scale(" + scale + ")"; badge.innerText = "Zoom: " + Math.round(scale * 100) + "%"; };' +
+    'window.modZoom = function(delta) { scale += delta; if(scale <= 1) { scale = 1; posX = 0; posY = 0; } update(); };' +
+    'window.closeFullScreen = function() { document.getElementById("pod_modal_zoom").remove(); };' +
+    'container.addEventListener("touchstart", function(e) { if (e.touches.length === 2) initialDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); else { lastPosX = e.touches[0].pageX - posX; lastPosY = e.touches[0].pageY - posY; } }, { passive: false });' +
+    'container.addEventListener("touchmove", function(e) { e.preventDefault(); if (e.touches.length === 2 && initialDist > 0) { dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY); scale = Math.min(Math.max(1, lastScale * (dist / initialDist)), 6); update(); } else if (e.touches.length === 1 && scale > 1) { posX = e.touches[0].pageX - lastPosX; posY = e.touches[0].pageY - lastPosY; update(); } }, { passive: false });' +
+    'container.addEventListener("touchend", function(e) { lastScale = scale; if (scale <= 1) { posX = 0; posY = 0; } update(); });' +
     '};' +
-  '</script>';
+    '</script>';
 
   const scriptToast = '<script>(function(){if(window._tmsReady)return;window._tmsReady=true;function ec(){var c=document.getElementById("toast-container");if(!c){c=document.createElement("div");c.id="toast-container";document.body.appendChild(c);}return c;}window.showToast=function(type,title,message,duration){duration=duration||3200;var el=document.createElement("div");el.className="tms-toast tms-"+type;el.innerHTML="<div style=\'flex:1;min-width:0\'><p style=\'font-weight:bold;margin:0\'>"+title+"</p>"+(message?"<p style=\'margin:0\'>"+message+"</p>":"")+"</div>";ec().appendChild(el);setTimeout(function(){el.classList.add("tms-show");},10);setTimeout(function(){el.classList.remove("tms-show");setTimeout(function(){el.remove();},400);},duration);};})();</script>';
 
@@ -385,7 +401,7 @@ export default function TrackDocketDetailScreen({ navigation, route }: any) {
           readOnly: true
         });
       }
-    } catch (e) { 
+    } catch (e) {
       console.error('[TrackDocketDetail] onMessage Error:', e);
     }
   };

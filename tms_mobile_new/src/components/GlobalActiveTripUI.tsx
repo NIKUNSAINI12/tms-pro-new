@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { useActiveNav } from '../context/ActiveNavContext';
 import ReactNativeFloatingBubble from '@zaininijar/react-native-floating-bubble';
-import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import notifee, { AndroidImportance, EventType, AndroidStyle } from '@notifee/react-native';
 import { session } from '../screens/LoginScreen';
 import PermissionGuideModal from './PermissionGuideModal';
 
@@ -236,30 +236,51 @@ export const GlobalActiveTripUI = () => {
                 name: 'Trip Navigation',
                 importance: AndroidImportance.HIGH,
             });
+
+            const completed = activeTrip.completedStops ?? 0;
+            const total = activeTrip.totalStops ?? 0;
+            const hasTimeline = activeTrip.completedStops !== undefined && activeTrip.totalStops !== undefined;
+            const notifTitle = hasTimeline ? '🧭 Auto-Optimized Route Progress' : '🚀 Active Navigation';
+            const notifBody = hasTimeline 
+                ? `Stop ${completed + 1} of ${total} | Next: ${activeTrip.docketNo} (${activeTrip.city || ''})`
+                : `DRS: ${activeTrip.drsNo} | Docket: ${activeTrip.docketNo}`;
+
             await notifee.displayNotification({
                 id: 'active_trip_notif',
-                title: '🚀 Active Navigation',
-                body: `DRS: ${activeTrip.drsNo} | Docket: ${activeTrip.docketNo}`,
+                title: notifTitle,
+                body: notifBody,
+                subtitle: hasTimeline ? 'Stops sequenced by distance' : undefined,
                 android: {
                     channelId,
                     ongoing: true,      // Cannot be dismissed by swipe
                     autoCancel: false,  // Stays until we cancel it
                     smallIcon: 'ic_launcher',
+                    style: hasTimeline ? {
+                        type: AndroidStyle.BIGTEXT,
+                        text: `${notifBody}\n\nStops are sequenced by distance. Deliver the top active stop to unlock the next destination.`
+                    } : undefined,
                     pressAction: { id: 'default' },
                     // NOTE: asForegroundService removed — it was interfering with Maps focus
-                    actions: [{ title: '📍 Navigate Now', pressAction: { id: 'navigate' } }],
+                    actions: [
+                        { title: '📍 Navigate Now', pressAction: { id: 'navigate' } },
+                        { title: '❌ Exit Navigation', pressAction: { id: 'exit' } }
+                    ],
                 },
             });
         };
 
         showNotif().catch(() => {});
-    }, [activeTrip?.docketId]);
+    }, [activeTrip?.docketId, activeTrip?.completedStops]);
 
     // Handle notification action taps
     useEffect(() => {
         const sub = notifee.onForegroundEvent(({ type, detail }) => {
-            if (type === EventType.ACTION_PRESS && detail.pressAction?.id === 'navigate') {
-                navigateToDestination();
+            if (type === EventType.ACTION_PRESS) {
+                if (detail.pressAction?.id === 'navigate') {
+                    navigateToDestination();
+                } else if (detail.pressAction?.id === 'exit') {
+                    handleDismiss();
+                }
             }
         });
         return () => sub();

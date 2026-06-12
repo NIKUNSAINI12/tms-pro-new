@@ -63,10 +63,13 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
   const [partReasonKey, setPartReasonKey] = useState<string | null>(null);
   const [undelReasonKey, setUndelReasonKey] = useState<string | null>(null);
   const [podBase64, setPodBase64] = useState<string | null>(null);
+  const [deliveredPhotoBase64, setDeliveredPhotoBase64] = useState<string | null>(null);
+  const [partialPhotoBase64, setPartialPhotoBase64] = useState<string | null>(null);
+  const [undeliveredPhotoBase64, setUndeliveredPhotoBase64] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [signatureBase64, setSignatureBase64] = useState<string | null>(null);
   const [showSigPad, setShowSigPad] = useState(false);
-  const { activeTrip, stopTrip, reasons, loadingGlobalData: fetchingReasons, menuAccess, isMenuVisible } = useActiveNav();
+  const { activeTrip, stopTrip, reasons, loadingGlobalData: fetchingReasons, menuAccess, isMenuVisible, isPhotoVisible, isPhotoRequired } = useActiveNav();
   const partReasons = reasons ? reasons.filter(r => r.codeTypeId === 40 || r.codeTypeId === 41) : [];
   const undelReasons = reasons ? reasons.filter(r => r.codeTypeId === 42) : [];
   const [isRto, setIsRto] = useState(false);
@@ -170,6 +173,30 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
     });
   };
 
+  const captureDeliveredPhoto = () => {
+    ImagePicker.launchCamera({ mediaType: 'photo', quality: 0.6, includeBase64: true }, (r) => {
+      if (r.didCancel || r.errorCode) return;
+      const a = r.assets?.[0];
+      if (a?.base64) setDeliveredPhotoBase64(`data:image/jpeg;base64,${a.base64}`);
+    });
+  };
+
+  const capturePartialPhoto = () => {
+    ImagePicker.launchCamera({ mediaType: 'photo', quality: 0.6, includeBase64: true }, (r) => {
+      if (r.didCancel || r.errorCode) return;
+      const a = r.assets?.[0];
+      if (a?.base64) setPartialPhotoBase64(`data:image/jpeg;base64,${a.base64}`);
+    });
+  };
+
+  const captureUndeliveredPhoto = () => {
+    ImagePicker.launchCamera({ mediaType: 'photo', quality: 0.6, includeBase64: true }, (r) => {
+      if (r.didCancel || r.errorCode) return;
+      const a = r.assets?.[0];
+      if (a?.base64) setUndeliveredPhotoBase64(`data:image/jpeg;base64,${a.base64}`);
+    });
+  };
+
   const adjustCount = (d: number) =>
     setDeliveredPkgs((p: number) => Math.max(1, Math.min(packages - 1, p + d)));
 
@@ -214,6 +241,24 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
       return;
     }
     if (deliveryType !== 'undelivered' && !rcvName.trim()) { Alert.alert('Validation', 'Enter the Receiver Name.'); return; }
+
+    // Photo validations using our new isPhotoRequired helper
+    if (deliveryType === 'delivered') {
+      if (isPhotoRequired('drs_delivered_photo') && !deliveredPhotoBase64) {
+        Alert.alert('Validation Error', 'Please upload a Delivered photo before submitting.');
+        return;
+      }
+    } else if (deliveryType === 'partial') {
+      if (isPhotoRequired('drs_partial_photo') && !partialPhotoBase64) {
+        Alert.alert('Validation Error', 'Please upload a Part Delivery photo before submitting.');
+        return;
+      }
+    } else if (deliveryType === 'undelivered') {
+      if (isPhotoRequired('drs_undelivered_photo') && !undeliveredPhotoBase64) {
+        Alert.alert('Validation Error', 'Please upload an Undelivered photo before submitting.');
+        return;
+      }
+    }
 
     // Tab-wise Geofencing logic (delivered_geofencing, partial_geofencing, undelivered_geofencing)
     const checkKey = `${deliveryType}_geofencing`;
@@ -282,6 +327,21 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
     const parsedPartReasonId = partReasonKey ? parseInt(partReasonKey.split('_')[1], 10) : null;
     const parsedUndelReasonId = undelReasonKey ? parseInt(undelReasonKey.split('_')[1], 10) : null;
 
+    // Get dynamic action photo based on tab
+    let actionPhotoBase64: string | null = null;
+    let actionPhotoType: string | null = null;
+
+    if (deliveryType === 'delivered') {
+      actionPhotoBase64 = deliveredPhotoBase64;
+      actionPhotoType = 'Delivered';
+    } else if (deliveryType === 'partial') {
+      actionPhotoBase64 = partialPhotoBase64;
+      actionPhotoType = 'PartDelivery';
+    } else if (deliveryType === 'undelivered') {
+      actionPhotoBase64 = undeliveredPhotoBase64;
+      actionPhotoType = 'Undelivered';
+    }
+
     const basePayload = {
       drsId, drsNo, updateBy: session.userId ? parseInt(session.userId, 10) : 0, endKm: 0,
       docketDetails: [{
@@ -303,6 +363,8 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
         driverPhone: null,
         vehicleNo: vehicleNo,
         updateSource: 'MOBILE APP',
+        actionPhotoBase64: actionPhotoBase64 || null,
+        actionPhotoType: actionPhotoType || null,
         partDeliveries: deliveryType === 'delivered'
           ? docketParts.map(p => ({
             InvoiceId: p.invoiceId,
@@ -332,7 +394,7 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
       }],
     };
 
-    // SYNC PAYLOAD (Status + POD)
+    // SYNC PAYLOAD (Status + POD + Action Photo)
     const syncPayload = {
       ...basePayload,
       docketDetails: [{
@@ -353,6 +415,8 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
         ...basePayload.docketDetails[0],
         documentBase64: null,
         documentName: null,
+        actionPhotoBase64: null,
+        actionPhotoType: null,
         signatureBase64: signatureBase64 || null,
         signatureName: signatureBase64 ? `sig_${docketNo}_${Date.now()}.jpg` : null,
         latitude: lastLocation?.lat || 0,
@@ -719,25 +783,52 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
           )}
 
           {deliveryType === 'undelivered' && (
-            <View style={styles.formSection}>
-              <Text style={styles.inputLabel}>Undelivered Reason *</Text>
-              {fetchingReasons ? <ActivityIndicator size="small" color="#EF4444" /> : (
-                <View style={styles.chipContainer}>
-                  {undelReasons.map(r => {
-                    const rKey = `${r.codeTypeId}_${r.reasonId}`;
-                    return (
-                      <TouchableOpacity
-                        key={rKey}
-                        style={[styles.chip, undelReasonKey === rKey && { backgroundColor: '#EF4444', borderColor: '#EF4444' }]}
-                        onPress={() => setUndelReasonKey(rKey)}
+            <>
+              <View style={styles.formSection}>
+                <Text style={styles.inputLabel}>Undelivered Reason *</Text>
+                {fetchingReasons ? <ActivityIndicator size="small" color="#EF4444" /> : (
+                  <View style={styles.chipContainer}>
+                    {undelReasons.map(r => {
+                      const rKey = `${r.codeTypeId}_${r.reasonId}`;
+                      return (
+                        <TouchableOpacity
+                          key={rKey}
+                          style={[styles.chip, undelReasonKey === rKey && { backgroundColor: '#EF4444', borderColor: '#EF4444' }]}
+                          onPress={() => setUndelReasonKey(rKey)}
+                        >
+                          <Text style={[styles.chipText, undelReasonKey === rKey && { color: '#fff' }]}>{r.reasonLabel}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+
+              {isPhotoVisible('drs_undelivered_photo') && (
+                <View style={styles.formSection}>
+                  <Text style={[styles.inputLabel, { color: '#EF4444' }]}>📸 Undelivered Photo</Text>
+                  <TouchableOpacity 
+                    style={[styles.photoBtn, { borderColor: '#EF4444', borderStyle: 'dashed' }, undeliveredPhotoBase64 && { backgroundColor: '#fef2f2' }]} 
+                    onPress={captureUndeliveredPhoto}
+                  >
+                    <Text style={[styles.photoBtnText, { color: '#EF4444', fontWeight: 'bold' }]}>
+                      {undeliveredPhotoBase64 ? '🔄 Retake Undelivered Photo' : '📸 Capture Undelivered Photo'}
+                    </Text>
+                  </TouchableOpacity>
+                  {undeliveredPhotoBase64 && (
+                    <View style={styles.podPreviewContainer}>
+                      <Image source={{ uri: undeliveredPhotoBase64 }} style={styles.podPreviewImage} resizeMode="contain" />
+                      <TouchableOpacity 
+                        style={{ position: 'absolute', top: -5, right: -5, backgroundColor: '#EF4444', borderRadius: 12, width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}
+                        onPress={() => setUndeliveredPhotoBase64(null)}
                       >
-                        <Text style={[styles.chipText, undelReasonKey === rKey && { color: '#fff' }]}>{r.reasonLabel}</Text>
+                        <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>×</Text>
                       </TouchableOpacity>
-                    );
-                  })}
+                    </View>
+                  )}
                 </View>
               )}
-            </View>
+            </>
           )}
 
           {/* RTO Toggle — visible for Part Delivery and Undelivered */}
@@ -778,6 +869,58 @@ export default function DrsUpdateStatusScreen({ navigation, route }: any) {
                   <Image source={{ uri: podBase64 }} style={styles.podPreviewImage} resizeMode="contain" />
                   <Text style={styles.photoSuccessText}>Photo attached successfully</Text>
                 </View>
+              )}
+
+              {/* DEDICATED Delivered Photo Section */}
+              {deliveryType === 'delivered' && isPhotoVisible('drs_delivered_photo') && (
+                <>
+                  <Text style={[styles.inputLabel, { marginTop: 16, color: '#10B981' }]}>📸 Delivered Photo</Text>
+                  <TouchableOpacity 
+                    style={[styles.photoBtn, { borderColor: '#10B981', borderStyle: 'dashed' }, deliveredPhotoBase64 && { backgroundColor: '#ecfdf5' }]} 
+                    onPress={captureDeliveredPhoto}
+                  >
+                    <Text style={[styles.photoBtnText, { color: '#10B981', fontWeight: 'bold' }]}>
+                      {deliveredPhotoBase64 ? '🔄 Retake Delivered Photo' : '📸 Capture Delivered Photo'}
+                    </Text>
+                  </TouchableOpacity>
+                  {deliveredPhotoBase64 && (
+                    <View style={styles.podPreviewContainer}>
+                      <Image source={{ uri: deliveredPhotoBase64 }} style={styles.podPreviewImage} resizeMode="contain" />
+                      <TouchableOpacity 
+                        style={{ position: 'absolute', top: -5, right: -5, backgroundColor: '#EF4444', borderRadius: 12, width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}
+                        onPress={() => setDeliveredPhotoBase64(null)}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>×</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </>
+              )}
+
+              {/* DEDICATED Part Delivery Photo Section */}
+              {deliveryType === 'partial' && isPhotoVisible('drs_partial_photo') && (
+                <>
+                  <Text style={[styles.inputLabel, { marginTop: 16, color: '#F59E0B' }]}>📸 Part Delivery Photo</Text>
+                  <TouchableOpacity 
+                    style={[styles.photoBtn, { borderColor: '#F59E0B', borderStyle: 'dashed' }, partialPhotoBase64 && { backgroundColor: '#fffbeb' }]} 
+                    onPress={capturePartialPhoto}
+                  >
+                    <Text style={[styles.photoBtnText, { color: '#F59E0B', fontWeight: 'bold' }]}>
+                      {partialPhotoBase64 ? '🔄 Retake Part Delivery Photo' : '📸 Capture Part Delivery Photo'}
+                    </Text>
+                  </TouchableOpacity>
+                  {partialPhotoBase64 && (
+                    <View style={styles.podPreviewContainer}>
+                      <Image source={{ uri: partialPhotoBase64 }} style={styles.podPreviewImage} resizeMode="contain" />
+                      <TouchableOpacity 
+                        style={{ position: 'absolute', top: -5, right: -5, backgroundColor: '#EF4444', borderRadius: 12, width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}
+                        onPress={() => setPartialPhotoBase64(null)}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>×</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </>
               )}
 
               <Text style={[styles.inputLabel, { marginTop: 16 }]}>E-Signature</Text>

@@ -162,15 +162,13 @@ export default function App() {
     // Initializing dynamic API configuration before showing the app
     const checkLogin = async () => {
       try {
-        /*
-        // 1. Initialize API Domain & Company Name (Disabled for now)
+        // 1. Initialize API Domain & Company Name
         const configExists = await initApiConfig();
         if (!configExists) {
           setInitialRoute('Setup');
           setIsReady(true);
           return;
         }
-        */
 
         // 2. Check Auth Session
         const token = await AsyncStorage.getItem('accessToken');

@@ -390,6 +390,14 @@ ${injectPermissions}
         const isActive = h.IsActive !== false;
         if (!isActive) return ''; 
 
+        const photoUrl = h.StatusPhotoUrl || h.statusPhotoUrl || '';
+        const photoHtml = photoUrl ? `
+          <div class="mt-2 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 max-w-[120px] shadow-sm">
+            <img src="${photoUrl}" class="w-full h-20 object-cover bg-slate-50"
+              onerror="this.src=''; this.parentElement.innerHTML='<div class=\\'flex items-center justify-center h-20 bg-slate-50 dark:bg-slate-900\\'><span class=\\'material-symbols-outlined text-slate-300 dark:text-slate-600 text-xl\\'>broken_image</span></div>'"
+              onclick="window.openFullScreen('${photoUrl}')" />
+          </div>` : '';
+
         return `<div class="flex gap-3 relative group">
           <div class="flex flex-col items-center">
             <div class="w-9 h-9 rounded-full ${isFirst ? 'bg-primary ring-4 ring-primary/20' : 'bg-slate-300 dark:bg-slate-600'} flex items-center justify-center shrink-0 z-10 shadow">
@@ -403,6 +411,7 @@ ${injectPermissions}
               ${loc ? `<p class="text-xs text-slate-500 mt-0.5"><span class="material-symbols-outlined text-[11px] align-middle">location_on</span> ${loc}</p>` : ''}
               ${remark ? `<p class="text-xs text-slate-400 mt-0.5 italic">"${remark}"</p>` : ''}
               <p class="text-[10px] text-slate-400 mt-1">${dateStr}</p>
+              ${photoHtml}
             </div>
             ${canDeleteHistory ? `
             <button onclick="event.stopPropagation(); window.deleteHistoryStatus('${hId}')" 

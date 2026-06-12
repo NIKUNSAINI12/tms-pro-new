@@ -210,6 +210,42 @@ if (!string.IsNullOrEmpty(uploadsFolderPath))
         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(cbuPhotosPath),
         RequestPath = "/cbu-photos"
     });
+
+    // Add exactly this mapping for Delivered photos
+    var deliveredPhotosPath = Path.Combine(uploadsFolderPath, "DELIVERED_PHOTOS");
+    if (!Directory.Exists(deliveredPhotosPath))
+    {
+        Directory.CreateDirectory(deliveredPhotosPath);
+    }
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(deliveredPhotosPath),
+        RequestPath = "/delivered-photos"
+    });
+
+    // Add exactly this mapping for Part Delivery photos
+    var partDeliveryPhotosPath = Path.Combine(uploadsFolderPath, "PART_DELIVERY_PHOTOS");
+    if (!Directory.Exists(partDeliveryPhotosPath))
+    {
+        Directory.CreateDirectory(partDeliveryPhotosPath);
+    }
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(partDeliveryPhotosPath),
+        RequestPath = "/part-delivery-photos"
+    });
+
+    // Add exactly this mapping for Undelivered photos
+    var undeliveredPhotosPath = Path.Combine(uploadsFolderPath, "UNDELIVERED_PHOTOS");
+    if (!Directory.Exists(undeliveredPhotosPath))
+    {
+        Directory.CreateDirectory(undeliveredPhotosPath);
+    }
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(undeliveredPhotosPath),
+        RequestPath = "/undelivered-photos"
+    });
 }
 
 app.UseRouting(); 

@@ -14,6 +14,9 @@ export interface ActiveTrip {
     latitude?: string;
     longitude?: string;
     userId: string; // User who started the trip
+    completedStops?: number;
+    pendingStops?: number;
+    totalStops?: number;
 }
 
 export type TmsStatus = { codeId: number; codeDesc: string };
@@ -37,6 +40,11 @@ interface ActiveNavContextType {
     menuAccess: any[];
     setMenuAccess: (data: any[]) => void;
     isMenuVisible: (key: string) => boolean;
+    isMenuRequired: (key: string) => boolean;
+    photoConfigs: any[];
+    setPhotoConfigs: (data: any[]) => void;
+    isPhotoVisible: (key: string) => boolean;
+    isPhotoRequired: (key: string) => boolean;
 }
 
 const ActiveNavContext = createContext<ActiveNavContextType | undefined>(undefined);
@@ -64,6 +72,47 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             return mKey === normalizedKey;
         });
         return item ? (item.isVisible === true || item.IsVisible === true || item.isVisible === 1 || item.IsVisible === 1) : false;
+    };
+
+    const isMenuRequired = (key: string) => {
+        if (!key) return false;
+        const normalizedKey = key.toLowerCase();
+        const item = menuAccess?.find((a: any) => {
+            const mKey = (a.menuKey || a.MenuKey || '').toLowerCase();
+            return mKey === normalizedKey;
+        });
+        return item ? (item.isRequired === true || item.IsRequired === true || item.isRequired === 1 || item.IsRequired === 1) : false;
+    };
+
+    const [photoConfigs, setPhotoConfigsState] = useState<any[]>([]);
+
+    const setPhotoConfigs = (data: any[]) => {
+        setPhotoConfigsState(data);
+        AsyncStorage.setItem('cachedPhotoConfigs', JSON.stringify(data));
+    };
+
+    const isPhotoVisible = (key: string) => {
+        if (!key) return false;
+        const normalizedKey = key.toLowerCase();
+        const item = photoConfigs?.find((a: any) => {
+            const mKey = (a.menuKey || a.MenuKey || '').toLowerCase();
+            return mKey === normalizedKey;
+        });
+        if (!item) return false;
+        const val = item.isVisible !== undefined ? item.isVisible : item.IsVisible;
+        return val === true || val === 1 || val === '1' || String(val).toLowerCase() === 'true';
+    };
+
+    const isPhotoRequired = (key: string) => {
+        if (!key) return false;
+        const normalizedKey = key.toLowerCase();
+        const item = photoConfigs?.find((a: any) => {
+            const mKey = (a.menuKey || a.MenuKey || '').toLowerCase();
+            return mKey === normalizedKey;
+        });
+        if (!item) return false;
+        const val = item.isRequired !== undefined ? item.isRequired : item.IsRequired;
+        return val === true || val === 1 || val === '1' || String(val).toLowerCase() === 'true';
     };
 
     const getStorageKey = (userId: string) => `@active_trip_${userId}`;
@@ -115,11 +164,15 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             setActiveTrip(null);
         }
 
-        // 1.5 Load cached menu access
+        // 1.5 Load cached menu access & photo configs
         try {
             const cached = await AsyncStorage.getItem('cachedMenuAccess');
             if (cached) {
                 setMenuAccessState(JSON.parse(cached));
+            }
+            const cachedPhotos = await AsyncStorage.getItem('cachedPhotoConfigs');
+            if (cachedPhotos) {
+                setPhotoConfigsState(JSON.parse(cachedPhotos));
             }
         } catch (e) { }
 
@@ -139,6 +192,19 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 if (rRes.ok) {
                     const rJson = await rRes.json();
                     setReasons(rJson?.Data || rJson?.data || []);
+                }
+
+                // Fetch menu-access-v2 separately to ensure it never blocks core functions
+                try {
+                    const mRes = await fetch(`${API_BASE}/menu-access-v2?userId=${userId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    if (mRes.ok) {
+                        const mJson = await mRes.json();
+                        setPhotoConfigs(mJson?.Data || mJson?.data || []);
+                    } else {
+                        console.log('[ActiveNavContext] menu-access-v2 failed with status:', mRes.status);
+                    }
+                } catch (photoErr) {
+                    console.log('[ActiveNavContext] Failed to fetch photo configs:', photoErr);
                 }
 
                 // 3. Fetch User Profile
@@ -179,6 +245,7 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const clearSession = () => {
         setActiveTrip(null);
         setMenuAccessState([]);
+        setPhotoConfigsState([]);
     };
 
     const navigateToDestination = () => {
@@ -200,7 +267,8 @@ export const ActiveNavProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             activeTrip, statuses, reasons, userData, loadingGlobalData,
             startTrip, stopTrip, initForUser, clearSession, navigateToDestination,
             hasOverlayPermission, isPermissionGuideVisible, setIsPermissionGuideVisible,
-            checkOverlayPermission, menuAccess, setMenuAccess, isMenuVisible
+            checkOverlayPermission, menuAccess, setMenuAccess, isMenuVisible, isMenuRequired,
+            photoConfigs, setPhotoConfigs, isPhotoVisible, isPhotoRequired
         }}>
             {children}
         </ActiveNavContext.Provider>

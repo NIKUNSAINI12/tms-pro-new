@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, Platform } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -512,7 +512,8 @@ export default function TrackDocketListScreen({ navigation }: any) {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: StatusBar.currentHeight || 0 }]}>
+    <View style={[styles.container, { paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0 }]}>
+      <StatusBar barStyle="light-content" backgroundColor="#0A4A32" translucent={true} />
       <WebView
         ref={webviewRef}
         originWhitelist={['*']}

@@ -293,6 +293,23 @@ namespace TMSWebAPI.Repository
                     // Prepend full URL to POD filenames
                     string podBaseUrl = _configuration?.GetSection("AppSettings")?["PodBaseUrl"] ?? "";
                     string signatureBaseUrl = _configuration?.GetSection("AppSettings")?["SignatureBaseUrl"] ?? podBaseUrl;
+                    foreach (var h in statusHistory)
+                    {
+                        if (!string.IsNullOrEmpty(h.StatusPhotoName))
+                        {
+                            string folderName = "delivered-photos";
+                            if (h.StatusPhotoType == "Partial" || h.StatusPhotoType == "PartDelivery")
+                            {
+                                folderName = "part-delivery-photos";
+                            }
+                            else if (h.StatusPhotoType == "Undelivered")
+                            {
+                                folderName = "undelivered-photos";
+                            }
+                            string typeBaseUrl = podBaseUrl.Replace("/pod-images/", $"/{folderName}/");
+                            h.StatusPhotoUrl = typeBaseUrl + h.StatusPhotoName;
+                        }
+                    }
                     Console.WriteLine($"[GET_DEBUG] podBaseUrl: {podBaseUrl}, sigBaseUrl: {signatureBaseUrl}, docketNo: {docketNo}");
                     
                     foreach (var p in pods)
@@ -1046,7 +1063,7 @@ namespace TMSWebAPI.Repository
                         // 3. POD & Signature Upload
                         foreach (var docket in request.DocketDetails)
                         {
-                            if (!string.IsNullOrEmpty(docket.DocumentBase64) || !string.IsNullOrEmpty(docket.SignatureBase64))
+                            if (!string.IsNullOrEmpty(docket.DocumentBase64) || !string.IsNullOrEmpty(docket.SignatureBase64) || !string.IsNullOrEmpty(docket.ActionPhotoBase64))
                             {
                                 try
                                 {
@@ -1054,32 +1071,102 @@ namespace TMSWebAPI.Repository
                                     string sigFileName = null;
                                     string basePath = _configuration.GetSection("AppSettings:UploadsFolderPath").Value ?? "wwwroot/uploads";
 
-                                    // Handle POD
-                                    if (!string.IsNullOrEmpty(docket.DocumentBase64))
+                                    // Handle POD & Signature if present
+                                    if (!string.IsNullOrEmpty(docket.DocumentBase64) || !string.IsNullOrEmpty(docket.SignatureBase64))
                                     {
-                                        podFileName = $"{docket.DocketNo}.jpg";
-                                        string podDir = Path.Combine(basePath, "POD");
-                                        if (!Directory.Exists(podDir)) Directory.CreateDirectory(podDir);
-                                        SaveCompressedImage(docket.DocumentBase64, Path.Combine(podDir, podFileName));
+                                        if (!string.IsNullOrEmpty(docket.DocumentBase64))
+                                        {
+                                            podFileName = $"{docket.DocketNo}.jpg";
+                                            string podDir = Path.Combine(basePath, "POD");
+                                            if (!Directory.Exists(podDir)) Directory.CreateDirectory(podDir);
+                                            SaveCompressedImage(docket.DocumentBase64, Path.Combine(podDir, podFileName));
+                                        }
+
+                                        if (!string.IsNullOrEmpty(docket.SignatureBase64))
+                                        {
+                                            sigFileName = $"{docket.DocketNo}_sig.jpg";
+                                            string sigDir = Path.Combine(basePath, "SIGNATURE");
+                                            if (!Directory.Exists(sigDir)) Directory.CreateDirectory(sigDir);
+                                            SaveCompressedImage(docket.SignatureBase64, Path.Combine(sigDir, sigFileName));
+                                        }
+
+                                        DynamicParameters podParam = new DynamicParameters();
+                                        podParam.Add("@DocumentId", docket.DocketId, DbType.Int64);
+                                        podParam.Add("@DocumentName", podFileName, DbType.String);
+                                        podParam.Add("@SignatureName", sigFileName, DbType.String);
+                                        podParam.Add("@EntryBy", request.UpdateBy ?? 0, DbType.Int64);
+                                        podParam.Add("@CompanyId", request.CompanyId, DbType.Int32);
+                                        podParam.Add("@LocationId", request.LocationId, DbType.Int64);
+                                        DataBaseFactory.QuerySP<dynamic>("Usp_Docket_ScanPOD_Insert", podParam, "POD & Signature Insert");
                                     }
 
-                                    // Handle Signature
-                                    if (!string.IsNullOrEmpty(docket.SignatureBase64))
+                                    // Handle Action Photo (Delivered / Partial / Undelivered)
+                                    if (!string.IsNullOrEmpty(docket.ActionPhotoBase64))
                                     {
-                                        sigFileName = $"{docket.DocketNo}_sig.jpg";
-                                        string sigDir = Path.Combine(basePath, "SIGNATURE");
-                                        if (!Directory.Exists(sigDir)) Directory.CreateDirectory(sigDir);
-                                        SaveCompressedImage(docket.SignatureBase64, Path.Combine(sigDir, sigFileName));
-                                    }
+                                        try
+                                        {
+                                            string folderName = "DELIVERED_PHOTOS";
+                                            if (docket.ActionPhotoType == "Partial" || docket.ActionPhotoType == "PartDelivery")
+                                            {
+                                                folderName = "PART_DELIVERY_PHOTOS";
+                                            }
+                                            else if (docket.ActionPhotoType == "Undelivered")
+                                            {
+                                                folderName = "UNDELIVERED_PHOTOS";
+                                            }
 
-                                    DynamicParameters podParam = new DynamicParameters();
-                                    podParam.Add("@DocumentId", docket.DocketId, DbType.Int64);
-                                    podParam.Add("@DocumentName", podFileName, DbType.String);
-                                    podParam.Add("@SignatureName", sigFileName, DbType.String);
-                                    podParam.Add("@EntryBy", request.UpdateBy ?? 0, DbType.Int64);
-                                    podParam.Add("@CompanyId", request.CompanyId, DbType.Int32);
-                                    podParam.Add("@LocationId", request.LocationId, DbType.Int64);
-                                    DataBaseFactory.QuerySP<dynamic>("Usp_Docket_ScanPOD_Insert", podParam, "POD & Signature Insert");
+                                            string statusPhotosDir = Path.Combine(basePath, folderName);
+                                            if (!Directory.Exists(statusPhotosDir)) Directory.CreateDirectory(statusPhotosDir);
+
+                                            string actionPhotoFileName = $"{docket.DocketNo}.jpg";
+                                            string fullPath = Path.Combine(statusPhotosDir, actionPhotoFileName);
+                                            SaveCompressedImage(docket.ActionPhotoBase64, fullPath);
+
+                                            int statusId = 6; // default Delivered
+                                            if (docket.ActionPhotoType == "Partial" || docket.ActionPhotoType == "PartDelivery") statusId = 7;
+                                            else if (docket.ActionPhotoType == "Undelivered") statusId = 9;
+
+                                            using (var conn = (System.Data.SqlClient.SqlConnection)DataBaseFactory.ConnString())
+                                            {
+                                                conn.Open();
+                                                string trnQuery = @"
+                                                    SELECT TOP 1 StatusTrnId 
+                                                    FROM dbo.CL_Docket_Status 
+                                                    WHERE DocketId = @DocketId AND StatusId = @StatusId 
+                                                    ORDER BY StatusTrnId DESC";
+                                                
+                                                var statusTrnId = conn.Query<long?>(trnQuery, new { DocketId = docket.DocketId, StatusId = statusId }).FirstOrDefault();
+                                                
+                                                if (statusTrnId.HasValue)
+                                                {
+                                                    string insertQuery = @"
+                                                        INSERT INTO dbo.CL_Docket_Status_Photos 
+                                                            (StatusTrnId, DocketId, DocketNo, StatusId, PhotoType, FileName, EntryBy, EntryDate, CompanyId)
+                                                        VALUES 
+                                                            (@StatusTrnId, @DocketId, @DocketNo, @StatusId, @PhotoType, @FileName, @EntryBy, GETDATE(), @CompanyId)";
+                                                    
+                                                    conn.Execute(insertQuery, new {
+                                                        StatusTrnId = statusTrnId.Value,
+                                                        DocketId = docket.DocketId,
+                                                        DocketNo = docket.DocketNo,
+                                                        StatusId = statusId,
+                                                        PhotoType = docket.ActionPhotoType,
+                                                        FileName = actionPhotoFileName,
+                                                        EntryBy = request.UpdateBy ?? 0,
+                                                        CompanyId = request.CompanyId
+                                                    });
+                                                }
+                                                else
+                                                {
+                                                    Console.WriteLine($"[ACTION_PHOTO_ERROR] Could not find status transition for DocketId {docket.DocketId}, StatusId {statusId}");
+                                                }
+                                            }
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            Console.WriteLine($"Action photo upload error for {docket.DocketNo}: {ex.Message}");
+                                        }
+                                    }
                                 }
                                 catch (Exception ex) { Console.WriteLine($"Upload error for {docket.DocketNo}: {ex.Message}"); }
                             }
@@ -1546,6 +1633,34 @@ namespace TMSWebAPI.Repository
                         return new ModelResponse { IsSuccess = true, StatusCode = 200, Data = data };
                     }
                     return new ModelResponse { IsSuccess = false, StatusCode = 404, Message = "Check sheet not found." };
+                });
+            }
+            catch (Exception ex)
+            {
+                return new ModelResponse { IsSuccess = false, StatusCode = 500, Message = ex.Message };
+            }
+        }
+
+        public async Task<ModelResponse> GetMenuAccessV2Async(int userId, int companyId)
+        {
+            try
+            {
+                return await Task.Run(() =>
+                {
+                    var param = new DynamicParameters();
+                    param.Add("@UserId", userId, DbType.Int32);
+                    param.Add("@CompanyId", companyId, DbType.Int32);
+
+                    var menuAccess = DataBaseFactory.QuerySP<MenuAccessDto>(
+                        "Usp_Api_GetMenuAccess_v2", param, "Get Menu Access V2").ToList();
+
+                    return new ModelResponse
+                    {
+                        IsSuccess = true,
+                        StatusCode = 200,
+                        Message = "Menu access v2 fetched successfully",
+                        Data = menuAccess
+                    };
                 });
             }
             catch (Exception ex)

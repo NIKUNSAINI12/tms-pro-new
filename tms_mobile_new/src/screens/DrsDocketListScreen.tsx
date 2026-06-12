@@ -1,11 +1,14 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
     View, Text, StyleSheet, FlatList, TouchableOpacity,
-    ActivityIndicator, RefreshControl, SafeAreaView, StatusBar, TextInput, Alert, Platform, Linking
+    ActivityIndicator, RefreshControl, SafeAreaView, StatusBar, TextInput, Alert, Platform, Linking,
+    LayoutAnimation, PanResponder, Animated
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Geolocation from '@react-native-community/geolocation';
+import notifee, { AndroidImportance } from '@notifee/react-native';
 import { API_BASE, API_BASE_USER } from '../constants/api';
 import { session } from './LoginScreen';
 import { useActiveNav } from '../context/ActiveNavContext';
@@ -48,6 +51,119 @@ interface DrsHeader {
     hasParts?: number;
 }
 
+// Helper to compare coordinates (ignoring zero values)
+const areCoordinatesEqual = (lat1?: string | number, lon1?: string | number, lat2?: string | number, lon2?: string | number) => {
+    const l1 = parseFloat(String(lat1 || '0'));
+    const n1 = parseFloat(String(lon1 || '0'));
+    const l2 = parseFloat(String(lat2 || '0'));
+    const n2 = parseFloat(String(lon2 || '0'));
+    return l1 !== 0 && n1 !== 0 && l1 === l2 && n1 === n2;
+};
+
+// Helper to normalize address text (ignores casing and whitespace)
+const normalizeText = (text?: string) => {
+    return (text || '').replace(/\s+/g, '').toLowerCase();
+};
+
+// Helper to compare address text (ignores casing and whitespace)
+const areAddressesEqual = (addr1?: string, city1?: string, addr2?: string, city2?: string) => {
+    const norm1 = normalizeText(addr1);
+    const norm2 = normalizeText(addr2);
+    const cityNorm1 = normalizeText(city1);
+    const cityNorm2 = normalizeText(city2);
+    if (!norm1 && !cityNorm1) return false;
+    if (!norm2 && !cityNorm2) return false;
+    return norm1 === norm2 && cityNorm1 === cityNorm2;
+};
+
+interface SwipeToStartProps {
+    onSwipeComplete: () => void;
+    title: string;
+}
+
+const SwipeToStart: React.FC<SwipeToStartProps> = ({ onSwipeComplete, title }) => {
+    const pan = React.useRef(new Animated.ValueXY()).current;
+    const [sliderWidth, setSliderWidth] = useState(0);
+    const buttonWidth = 48; // width of sliding handle
+    const padding = 4;
+
+    const onSwipeCompleteRef = React.useRef(onSwipeComplete);
+    onSwipeCompleteRef.current = onSwipeComplete;
+
+    const sliderWidthRef = React.useRef(0);
+    sliderWidthRef.current = sliderWidth;
+
+    const panResponder = React.useRef(
+        PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onMoveShouldSetPanResponder: () => true,
+            onPanResponderGrant: () => {
+                const valX = (pan.x as any)._value || 0;
+                pan.setOffset({ x: valX, y: 0 });
+                pan.setValue({ x: 0, y: 0 });
+            },
+            onPanResponderMove: (e, gestureState) => {
+                const maxRange = sliderWidthRef.current - buttonWidth - padding * 2;
+                let newX = gestureState.dx;
+                const offsetX = (pan.x as any)._offset || 0;
+                if (offsetX + newX < 0) {
+                    newX = -offsetX;
+                } else if (offsetX + newX > maxRange) {
+                    newX = maxRange - offsetX;
+                }
+                pan.x.setValue(newX);
+            },
+            onPanResponderRelease: (e, gestureState) => {
+                pan.flattenOffset();
+                const maxRange = sliderWidthRef.current - buttonWidth - padding * 2;
+                const threshold = maxRange * 0.85;
+                const valX = (pan.x as any)._value || 0;
+
+                if (valX >= threshold) {
+                    // Snap to end
+                    Animated.spring(pan.x, {
+                        toValue: maxRange,
+                        useNativeDriver: false,
+                        bounciness: 0,
+                    }).start(() => {
+                        onSwipeCompleteRef.current();
+                        // Reset slider
+                        setTimeout(() => {
+                            pan.setValue({ x: 0, y: 0 });
+                        }, 500);
+                    });
+                } else {
+                    // Snap back to start
+                    Animated.spring(pan.x, {
+                        toValue: 0,
+                        useNativeDriver: false,
+                    }).start();
+                }
+            },
+        })
+    ).current;
+
+    const translateX = pan.x;
+
+    return (
+        <View
+            style={styles.sliderContainer}
+            onLayout={(e) => setSliderWidth(e.nativeEvent.layout.width)}
+        >
+            <Text style={styles.sliderText}>{title}</Text>
+            <Animated.View
+                style={[
+                    styles.sliderHandle,
+                    { transform: [{ translateX }] }
+                ]}
+                {...panResponder.panHandlers}
+            >
+                <Icon name="keyboard-arrow-right" size={28} color="#0F6B56" />
+            </Animated.View>
+        </View>
+    );
+};
+
 export default function DrsDocketListScreen({ navigation, route }: any) {
     const { drsId, drsNo } = route.params || {};
     const [header, setHeader] = useState<DrsHeader | null>(null);
@@ -57,10 +173,62 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
     const [searchQuery, setSearchQuery] = useState('');
     const [showSearch, setShowSearch] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
-    const { 
-        startTrip, activeTrip, 
-        hasOverlayPermission, setIsPermissionGuideVisible 
+    // 'gps' = optimized from live GPS, 'coords' = sorted by docket coordinates, 'none' = default DB order
+    const [routeOptimizeMode, setRouteOptimizeMode] = useState<'gps' | 'coords' | 'none'>('none');
+
+    const {
+        startTrip, activeTrip,
+        hasOverlayPermission, setIsPermissionGuideVisible,
+        menuAccess, isMenuVisible, isMenuRequired
     } = useActiveNav();
+
+    // Haversine distance helper (km)
+    const getHaversineDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+        const R = 6371; // Earth's radius in km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    };
+
+    // Geographic Nearest-Neighbor Route Optimization
+    const getOptimizedRoute = (currentLat: number, currentLon: number, stops: DrsDocketItem[]) => {
+        let unvisited = [...stops];
+        let orderedRoute: DrsDocketItem[] = [];
+        let currentPt = { lat: currentLat, lon: currentLon };
+
+        while (unvisited.length > 0) {
+            let nearestIndex = 0;
+            let minDistance = Infinity;
+
+            for (let i = 0; i < unvisited.length; i++) {
+                const stopLat = parseFloat(unvisited[i].latitude || '0');
+                const stopLon = parseFloat(unvisited[i].longitude || '0');
+
+                if (stopLat && stopLon && stopLat !== 0 && stopLon !== 0) {
+                    const dist = getHaversineDistance(currentPt.lat, currentPt.lon, stopLat, stopLon);
+                    if (dist < minDistance) {
+                        minDistance = dist;
+                        nearestIndex = i;
+                    }
+                }
+            }
+
+            const nextStop = unvisited.splice(nearestIndex, 1)[0];
+            orderedRoute.push(nextStop);
+
+            const nextLat = parseFloat(nextStop.latitude || '0');
+            const nextLon = parseFloat(nextStop.longitude || '0');
+            if (nextLat && nextLon && nextLat !== 0 && nextLon !== 0) {
+                currentPt = { lat: nextLat, lon: nextLon };
+            }
+        }
+        return orderedRoute;
+    };
 
     // Filter based on search query (and exclude processed dockets)
     const filteredDockets = dockets.filter(d => !d.isProcessed && (
@@ -75,8 +243,81 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
         ? [
             ...filteredDockets.filter(d => d.docketId === activeTrip.docketId && !d.isProcessed),
             ...filteredDockets.filter(d => !(d.docketId === activeTrip.docketId && !d.isProcessed)),
-          ]
+        ]
         : filteredDockets;
+
+    const totalCount = header?.totalDocket ?? dockets.length;
+    const pendingCount = dockets.length;
+    const completedCount = Math.max(0, totalCount - pendingCount);
+
+    const MAX_VISIBLE_STOPS = 5;
+    const visibleDockets = sortedDockets.slice(0, MAX_VISIBLE_STOPS);
+
+    const firstStop = sortedDockets[0];
+
+    // All other pending stops that match firstStop's location
+    const coLocatedDockets = firstStop ? sortedDockets.filter(d => {
+        if (d.docketId === firstStop.docketId) return false;
+        const coordsMatch = areCoordinatesEqual(d.latitude, d.longitude, firstStop.latitude, firstStop.longitude);
+        const addressMatch = areAddressesEqual(d.consigneeAddress, d.consigneeCity, firstStop.consigneeAddress, firstStop.consigneeCity);
+        return coordsMatch || addressMatch;
+    }) : [];
+
+    // Check if ALL remaining pending stops are at the same location as firstStop
+    const allSameLocation = !!(firstStop && sortedDockets.length > 1 && sortedDockets.every(d => {
+        if (d.docketId === firstStop.docketId) return true;
+        const coordsMatch = areCoordinatesEqual(d.latitude, d.longitude, firstStop.latitude, firstStop.longitude);
+        const addressMatch = areAddressesEqual(d.consigneeAddress, d.consigneeCity, firstStop.consigneeAddress, firstStop.consigneeCity);
+        return coordsMatch || addressMatch;
+    }));
+
+    const hasCoLocated = coLocatedDockets.length > 0;
+
+    // Keep notification center updated with the route optimization progress
+    useEffect(() => {
+        if (dockets.length === 0) {
+            notifee.cancelNotification('route_progress_notif').catch(() => {});
+            return;
+        }
+
+        const updateRouteNotif = async () => {
+            await notifee.requestPermission();
+            const channelId = await notifee.createChannel({
+                id: 'route_progress',
+                name: 'Route Progress',
+                importance: AndroidImportance.LOW,
+            });
+
+            const modeLabel = routeOptimizeMode === 'gps'
+                ? '🧭 GPS Optimized Route'
+                : routeOptimizeMode === 'coords'
+                    ? '📍 Coordinate Sorted Route'
+                    : '📋 Default Order';
+
+            await notifee.displayNotification({
+                id: 'route_progress_notif',
+                title: modeLabel,
+                body: `Delivered: ${completedCount} / ${totalCount} Stops (${pendingCount} pending)`,
+                android: {
+                    channelId,
+                    ongoing: true,
+                    autoCancel: false,
+                    smallIcon: 'ic_launcher',
+                    onlyAlertOnce: true,
+                    progress: {
+                        max: totalCount,
+                        current: completedCount,
+                    },
+                },
+            });
+        };
+
+        updateRouteNotif().catch((err) => console.log('[RouteNotif] Error updating:', err));
+
+        return () => {
+            notifee.cancelNotification('route_progress_notif').catch(() => {});
+        };
+    }, [completedCount, totalCount, routeOptimizeMode, dockets.length]);
 
     const fetchData = async () => {
         if (!session.accessToken) {
@@ -111,7 +352,7 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                     totalActualWeight: h.totalActualWeight ?? h.TotalActualWeight,
                     hasParts: h.hasParts ?? h.HasParts,
                 });
-                
+
                 let rawDockets = [];
                 if (Array.isArray(data)) {
                     rawDockets = data;
@@ -142,7 +383,53 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                     hasParts: d.hasParts ?? d.HasParts,
                 }));
 
-                setDockets(normalizedDockets);
+                const isOptimizationEnabled = menuAccess && menuAccess.length > 0 ? isMenuVisible('route_optimization') : true;
+
+                if (!isOptimizationEnabled) {
+                    console.log('[Route] Optimization disabled via config.');
+                    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                    setDockets(normalizedDockets);
+                    setRouteOptimizeMode('none');
+                    return;
+                }
+
+                // Get coordinates and optimize route
+                try {
+                    const position = await new Promise<any>((resolve, reject) => {
+                        Geolocation.getCurrentPosition(
+                            resolve,
+                            reject,
+                            { enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 }
+                        );
+                    });
+                    const { latitude, longitude } = position.coords;
+                    console.log('[Route] GPS success:', latitude, longitude);
+                    const optimized = getOptimizedRoute(latitude, longitude, normalizedDockets);
+                    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                    setDockets(optimized);
+                    setRouteOptimizeMode('gps');
+                } catch (gpsErr) {
+                    // GPS failed — still run optimization using the first docket's coords as starting point
+                    console.warn('[Route] GPS failed, running coordinate-based sort:', gpsErr);
+                    const firstWithCoords = normalizedDockets.find(
+                        (d: DrsDocketItem) => parseFloat(d.latitude || '0') !== 0 && parseFloat(d.longitude || '0') !== 0
+                    );
+                    if (firstWithCoords) {
+                        const fallbackLat = parseFloat(firstWithCoords.latitude || '0');
+                        const fallbackLon = parseFloat(firstWithCoords.longitude || '0');
+                        console.log('[Route] Fallback coords:', fallbackLat, fallbackLon);
+                        const optimized = getOptimizedRoute(fallbackLat, fallbackLon, normalizedDockets);
+                        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                        setDockets(optimized);
+                        setRouteOptimizeMode('coords');
+                    } else {
+                        // No coords at all — just use DB order
+                        console.warn('[Route] No coords on any docket, using DB order.');
+                        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                        setDockets(normalizedDockets);
+                        setRouteOptimizeMode('none');
+                    }
+                }
             }
         } catch (e) {
             Alert.alert('Error', 'Could not load DRS dockets.');
@@ -174,6 +461,32 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
         return 'Pending';
     };
 
+    const handleStartTrip = (item: DrsDocketItem) => {
+        const { consigneeAddress: address = '', consigneePincode: pincode = '', consigneeCity: city = '', latitude, longitude } = item;
+
+        if (Platform.OS === 'android' && !hasOverlayPermission) {
+            setIsPermissionGuideVisible(true);
+        }
+
+        const total = header?.totalDocket ?? dockets.length;
+        const pending = dockets.length;
+        const completed = Math.max(0, total - pending);
+
+        startTrip({
+            drsNo: drsNo || '',
+            docketNo: item.docketNo,
+            docketId: item.docketId,
+            address: address || '',
+            pincode: pincode || '',
+            city: city || '',
+            latitude: latitude || '',
+            longitude: longitude || '',
+            completedStops: completed,
+            pendingStops: pending,
+            totalStops: total
+        }, session.userId);
+    };
+
     const handleNavigate = (item: DrsDocketItem) => {
         const { latitude, longitude, consigneeAddress: address = '', consigneePincode: pincode = '', consigneeCity: city = '' } = item;
         let destinationQuery = "";
@@ -186,41 +499,39 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
             return;
         }
 
-        // Always start the trip & open maps.
-        // If overlay permission is missing, show guide non-blocking so user can grant
-        // it after navigation without being stuck.
-        if (Platform.OS === 'android' && !hasOverlayPermission) {
-            setIsPermissionGuideVisible(true);
-        }
-
-        startTrip({
-            drsNo: drsNo || '',
-            docketNo: item.docketNo,
-            docketId: item.docketId,
-            address: address || '',
-            pincode: pincode || '',
-            city: city || '',
-            latitude: latitude || '',
-            longitude: longitude || ''
-        }, session.userId);
-
-        // Small delay to allow state/bubble logic to settle before handing off to Maps
-        setTimeout(() => {
-            Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${destinationQuery}`).catch(() => {
-                Alert.alert('Error', 'Unable to open maps.');
-            });
-        }, 400);
+        Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${destinationQuery}`).catch(() => {
+            Alert.alert('Error', 'Unable to open maps.');
+        });
     };
 
-    const renderDocket = ({ item }: { item: DrsDocketItem }) => {
+    const renderDocket = ({ item, index }: { item: DrsDocketItem; index: number }) => {
         const color = getStatusColor(item);
         const isActive = activeTrip?.docketId === item.docketId && !item.isDelivered;
 
+        const isOptimizationEnabled = menuAccess && menuAccess.length > 0 ? isMenuVisible('route_optimization') : true;
+        const isLockingEnabled = menuAccess && menuAccess.length > 0 ? isMenuRequired('route_optimization') : true;
+
+        const firstStop = visibleDockets[0];
+        const isSameAddress = !!(firstStop && (
+            areCoordinatesEqual(item.latitude, item.longitude, firstStop.latitude, firstStop.longitude) ||
+            areAddressesEqual(item.consigneeAddress, item.consigneeCity, firstStop.consigneeAddress, firstStop.consigneeCity)
+        ));
+        const isLocked = isOptimizationEnabled && isLockingEnabled && index > 0 && !isSameAddress;
+
         return (
             <TouchableOpacity
-                style={[styles.card, { borderLeftColor: isActive ? '#F39C12' : color, borderLeftWidth: 4 }, isActive && styles.activeCard]}
-                activeOpacity={0.85}
-                onPress={() =>
+                style={[
+                    styles.card,
+                    { borderLeftColor: isActive ? '#F39C12' : color, borderLeftWidth: 4 },
+                    isActive && styles.activeCard,
+                    isLocked && styles.lockedCard
+                ]}
+                activeOpacity={isLocked ? 1 : 0.85}
+                onPress={() => {
+                    if (isLocked) {
+                        Alert.alert('Stop Locked', 'Please deliver the current stop first.');
+                        return;
+                    }
                     navigation.navigate('DrsUpdateStatus', {
                         drsId, drsNo, docketId: item.docketId, docketNo: item.docketNo,
                         docketSuffix: item.docketSuffix, packages: item.packages,
@@ -232,8 +543,8 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                         totalActualWeight: header?.totalActualWeight || 0, actualWeight: item.actualWeight || 0,
                         hasParts: item.hasParts ?? 0,
                         latitude: item.latitude, longitude: item.longitude,
-                    })
-                }
+                    });
+                }}
             >
                 {isActive && (
                     <View style={styles.activeBanner}>
@@ -242,6 +553,11 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                 )}
                 <View style={styles.cardTopRow}>
                     <Text style={styles.docketNo}>{item.docketNo}{(item.docketSuffix && item.docketSuffix !== '.') ? `/${item.docketSuffix}` : ''}</Text>
+                    {hasCoLocated && isSameAddress && (
+                        <View style={styles.sameLocationBadge}>
+                            <Text style={styles.sameLocationBadgeText}>📍 Same Location</Text>
+                        </View>
+                    )}
                     <View style={[styles.statusBadge, { backgroundColor: color + '22', borderColor: color + '55' }]}>
                         <Text style={[styles.statusText, { color }]}>{getStatusLabel(item)}</Text>
                     </View>
@@ -275,9 +591,47 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                             </View>
                         )}
                     </View>
-                    <TouchableOpacity style={[styles.navBtn, isActive && styles.activeNavBtn]} onPress={() => handleNavigate(item)}>
-                        <Text style={[styles.navBtnText, isActive && styles.activeNavBtnText]}>🧭 Navigate</Text>
-                    </TouchableOpacity>
+                    <View style={styles.actionsRow}>
+                        {/* Start Button */}
+                        <TouchableOpacity
+                            style={[
+                                styles.actionBtn,
+                                styles.startBtn,
+                                isActive && styles.startedBtn,
+                                (isLocked || (activeTrip && !isActive)) && styles.disabledActionBtn
+                            ]}
+                            disabled={isLocked || activeTrip !== null}
+                            onPress={() => handleStartTrip(item)}
+                        >
+                            <Text style={[
+                                styles.actionBtnText,
+                                styles.startBtnText,
+                                isActive && styles.startedBtnText,
+                                (index > 0 || (activeTrip && !isActive)) && styles.disabledActionBtnText
+                            ]}>
+                                {isActive ? '✓ Started' : '🚀 Start'}
+                            </Text>
+                        </TouchableOpacity>
+
+                        {/* Navigate Button */}
+                        <TouchableOpacity
+                            style={[
+                                styles.actionBtn,
+                                styles.navBtn,
+                                !isActive && styles.disabledActionBtn
+                            ]}
+                            disabled={!isActive}
+                            onPress={() => handleNavigate(item)}
+                        >
+                            <Text style={[
+                                styles.actionBtnText,
+                                styles.navBtnText,
+                                !isActive && styles.disabledActionBtnText
+                            ]}>
+                                🧭 Navigate
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
             </TouchableOpacity>
         );
@@ -314,6 +668,32 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                     <View style={styles.summaryItem}><Text style={styles.summaryLabel}>Vehicle</Text><Text style={styles.summaryValue}>{header.vehicleNo}</Text></View>
                     <View style={styles.summaryItem}><Text style={styles.summaryLabel}>Route</Text><Text style={styles.summaryValue}>{header.routeName}</Text></View>
                     <View style={styles.summaryItem}><Text style={styles.summaryLabel}>Driver</Text><Text style={styles.summaryValue}>{header.driverName}</Text></View>
+                </View>
+            )}
+
+            {/* Auto-Optimized Route Progress Banner */}
+            {dockets.length > 0 && (
+                <View style={styles.routeBannerContainer}>
+                    <View style={styles.routeBanner}>
+                        <View style={styles.bannerHeader}>
+                            <Text style={styles.bannerTitle}>
+                                {routeOptimizeMode === 'gps'
+                                    ? '🧭 GPS Optimized'
+                                    : routeOptimizeMode === 'coords'
+                                        ? '📍 Coordinate Sorted'
+                                        : '📋 Default Order'}
+                                {` (${completedCount} / ${totalCount} Stops)`}
+                            </Text>
+                        </View>
+                        <View style={styles.progressBarBg}>
+                            <View
+                                style={[
+                                    styles.progressBarFill,
+                                    { width: `${totalCount > 0 ? (completedCount / totalCount) * 100 : 0}%` }
+                                ]}
+                            />
+                        </View>
+                    </View>
                 </View>
             )}
 
@@ -360,12 +740,18 @@ export default function DrsDocketListScreen({ navigation, route }: any) {
                 <View style={styles.loadingCenter}><ActivityIndicator size="large" color="#16A085" /><Text style={styles.loadingText}>Loading dockets...</Text></View>
             ) : (
                 <FlatList
-                    data={sortedDockets}
+                    data={visibleDockets}
                     keyExtractor={item => `${item.docketId}-${item.docketSuffix}`}
                     renderItem={renderDocket}
-                    contentContainerStyle={sortedDockets.length === 0 ? styles.emptyContainer : { padding: 12, paddingBottom: 140 }}
+                    contentContainerStyle={visibleDockets.length === 0 ? styles.emptyContainer : { padding: 12, paddingBottom: 140 }}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#16A085']} />}
                     ListEmptyComponent={<View style={styles.emptyBox}><Icon name="inventory" size={48} color="#CBD5E1" /><Text style={styles.emptyText}>No dockets in this DRS</Text></View>}
+                />
+            )}
+            {completedCount > 0 && !activeTrip && firstStop && (
+                <SwipeToStart
+                    title="Slide to Start Next Trip"
+                    onSwipeComplete={() => handleStartTrip(firstStop)}
                 />
             )}
             <AppFooter />
@@ -410,11 +796,177 @@ const styles = StyleSheet.create({
     footerRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, borderTopWidth: 1, borderTopColor: '#f0f0f0', paddingTop: 10 },
     footerItem: { flexDirection: 'row', alignItems: 'center' },
     footerText: { fontSize: 11, color: '#64748B', fontWeight: '700', marginLeft: 4 },
-    navBtn: { backgroundColor: '#EBF5FB', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, borderWidth: 1, borderColor: '#AED6F1' },
-    navBtnText: { color: '#2980B9', fontSize: 11, fontWeight: '700' },
-    activeNavBtn: { backgroundColor: '#FEF9E7', borderColor: '#F39C12' },
-    activeNavBtnText: { color: '#D35400' },
+    actionsRow: {
+        flexDirection: 'row',
+        gap: 8,
+        alignItems: 'center',
+    },
+    actionBtn: {
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 6,
+        borderWidth: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        minWidth: 72,
+    },
+    actionBtnText: {
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    startBtn: {
+        backgroundColor: '#E8F8F5',
+        borderColor: '#A3E4D7',
+    },
+    startBtnText: {
+        color: '#16A085',
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    startedBtn: {
+        backgroundColor: '#D1F2EB',
+        borderColor: '#76D7C4',
+    },
+    startedBtnText: {
+        color: '#117864',
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    navBtn: {
+        backgroundColor: '#EBF5FB',
+        borderColor: '#AED6F1',
+    },
+    navBtnText: {
+        color: '#2980B9',
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    disabledActionBtn: {
+        backgroundColor: '#F1F5F9',
+        borderColor: '#E2E8F0',
+        opacity: 0.6,
+    },
+    disabledActionBtnText: {
+        color: '#94A3B8',
+    },
     emptyContainer: { flex: 1 },
     emptyBox: { alignItems: 'center', justifyContent: 'center', marginTop: 80 },
     emptyText: { fontSize: 15, fontWeight: '600', color: '#555', marginTop: 12 },
+    lockedCard: {
+        opacity: 0.55,
+    },
+    routeBannerContainer: {
+        paddingHorizontal: 12,
+        paddingTop: 10,
+        paddingBottom: 2,
+    },
+    routeBanner: {
+        backgroundColor: '#0F6B56',
+        borderRadius: 8,
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.41,
+    },
+    bannerHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 4,
+    },
+    bannerTitle: {
+        color: '#FFFFFF',
+        fontSize: 11,
+        fontWeight: '800',
+    },
+    bannerProgressText: {
+        color: '#E8F8F5',
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    bannerInstruction: {
+        color: 'rgba(255,255,255,0.78)',
+        fontSize: 10,
+        fontWeight: '600',
+        marginBottom: 6,
+    },
+    progressBarBg: {
+        height: 4,
+        backgroundColor: 'rgba(255,255,255,0.2)',
+        borderRadius: 2,
+        overflow: 'hidden',
+    },
+    progressBarFill: {
+        height: '100%',
+        backgroundColor: '#2ECC71',
+        borderRadius: 2,
+    },
+    bannerStatsRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 5,
+    },
+    bannerStat: {
+        color: '#E8F8F5',
+        fontSize: 10,
+        fontWeight: '700',
+    },
+    sameLocationBadge: {
+        backgroundColor: '#E8F8F5',
+        borderColor: '#A3E4D7',
+        borderWidth: 1,
+        borderRadius: 20,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        marginLeft: 8,
+    },
+    sameLocationBadgeText: {
+        fontSize: 10,
+        fontWeight: '700',
+        color: '#16A085',
+    },
+    sliderContainer: {
+        backgroundColor: '#0F6B56',
+        borderRadius: 28,
+        height: 52,
+        padding: 4,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative',
+        overflow: 'hidden',
+        marginTop: 12,
+        marginBottom: 16,
+        marginHorizontal: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 3.84,
+        elevation: 5,
+    },
+    sliderText: {
+        color: '#E8F8F5',
+        fontSize: 13,
+        fontWeight: '800',
+        letterSpacing: 0.5,
+    },
+    sliderHandle: {
+        position: 'absolute',
+        left: 4,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: '#FFFFFF',
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.41,
+        elevation: 2,
+    },
 });

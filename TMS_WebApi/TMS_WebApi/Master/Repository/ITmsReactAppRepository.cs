@@ -62,5 +62,6 @@ namespace TMSWebAPI.Master.Repository
         // CBU Check Sheet
         Task<ModelResponse> UpsertCbuCheckSheetAsync(CbuCheckSheetRequest request);
         Task<ModelResponse> GetCbuCheckSheetAsync(long documentId, string barcodeNo);
+        Task<ModelResponse> GetMenuAccessV2Async(int userId, int companyId);
     }
 }

@@ -71,6 +71,11 @@ ${SHARED_HEAD}
       </div>
       
       <div>
+        <label class="text-slate-700 text-sm font-semibold block mb-2">Company Code</label>
+        <input id="companyCode" class="tms-input" placeholder="e.g. C001" type="text" />
+      </div>
+
+      <div>
         <label class="text-slate-700 text-sm font-semibold block mb-2">Username</label>
         <input id="username" class="tms-input" placeholder="Enter your username" type="text" />
       </div>
@@ -97,10 +102,11 @@ ${SHARED_HEAD}
 <script>
   function doSetup() {
     const d = document.getElementById('domain').value.trim();
+    const c = document.getElementById('companyCode').value.trim();
     const u = document.getElementById('username').value.trim();
     const p = document.getElementById('password').value;
     
-    if (!d || !u || !p) {
+    if (!d || !c || !u || !p) {
       alert('Please fill in all fields.');
       return;
     }
@@ -112,6 +118,7 @@ ${SHARED_HEAD}
     window.ReactNativeWebView.postMessage(JSON.stringify({
       type: 'setup', 
       domain: d, 
+      companyCode: c,
       username: u, 
       password: p
     }));
@@ -142,7 +149,12 @@ export default function SetupScreen({ navigation }: any) {
       const msg = JSON.parse(event.nativeEvent.data);
       if (msg.type === 'setup') {
         const cleanDomain = msg.domain.replace(/^https?:\/\//, '').replace(/\/$/, '');
-        const testUrl = `https://${cleanDomain}/api/v1/User/Login`;
+        const protocol = (cleanDomain.includes('localhost') || 
+                          cleanDomain.includes('192.168.') || 
+                          cleanDomain.includes('10.') || 
+                          cleanDomain.includes('172.') || 
+                          cleanDomain.match(/:\d+$/)) ? 'http' : 'https';
+        const testUrl = `${protocol}://${cleanDomain}/api/v1/User/Login`;
 
         try {
           const response = await fetch(testUrl, {
@@ -151,21 +163,20 @@ export default function SetupScreen({ navigation }: any) {
             body: JSON.stringify({ 
               UserName: msg.username, 
               Password: msg.password,
-              CompanyCode: 'SETUP'
+              CompanyCode: msg.companyCode
             }),
           });
 
           const json = await response.json();
-
-          if (json.IsSuccess || json.isSuccess || response.status === 200) {
+          if (json.IsSuccess === true || json.isSuccess === true) {
             const data = json.Data ?? json.data ?? {};
             // Extract company name from response if available (matching backend DefaultCompanyName)
             const companyName = data.DefaultCompanyName ?? data.CompanyName ?? data.defaultCompanyName ?? data.companyName ?? '';
             
             await saveConfig(cleanDomain, companyName);
-            navigation.replace('Login');
+            navigation.replace('Login', { successMessage: 'Authentication successful! Please log in.' });
           } else {
-            webviewRef.current?.injectJavaScript(`window.onSetupError('${json.Message || 'Invalid credentials or domain.'}')`);
+            webviewRef.current?.injectJavaScript(`window.onSetupError('${json.Message || json.message || 'Invalid credentials or domain.'}')`);
           }
         } catch (error) {
           webviewRef.current?.injectJavaScript(`window.onSetupError('Could not reach the server. Please check the domain.')`);

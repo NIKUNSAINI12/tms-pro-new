@@ -372,6 +372,23 @@ namespace TMSWebAPI.Master.Controller
                 return StatusCode(500, new { IsSuccess = false, Message = ex.Message });
             }
         }
+        [HttpGet("menu-access-v2")]
+        public async Task<IActionResult> GetMenuAccessV2([FromQuery] int userId = 0)
+        {
+            try
+            {
+                var (sessionUserId, _, compId) = GetSessionContext();
+                if (userId == 0) userId = (int)sessionUserId;
+
+                var result = await _repository.GetMenuAccessV2Async(userId, compId);
+                if (result.IsSuccess) return Ok(result);
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { IsSuccess = false, Message = ex.Message });
+            }
+        }
         [HttpPut("dockets/update-docket")]
         public async Task<IActionResult> UpdateDocket([FromBody] UpdateDocketRequest request)
         {
